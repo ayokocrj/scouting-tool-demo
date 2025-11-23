@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caryl Obam | The Search Architect</title>
+    <meta name="description" content="Architecting the operating system for modern search funds.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Font Awesome for Brand Logos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+
+        :root {
+            /* Palette: "Quantitative Hedge Fund" */
+            --bg: #020408;
+            /* Deepest Navy, almost black */
+            --panel: #0B121E;
+            /* Rich Navy Panel */
+            --border: #1E293B;
+            /* Slate Blue Border */
+            --text-main: #E2E8F0;
+            /* Paper White */
+            --text-muted: #64748B;
+            /* Slate Grey */
+
+            /* Relevance: Green for Money/Code, Amber for Urgency */
+            --accent: #10B981;
+            /* Terminal Emerald (Profit/System Online) */
+            --warning: #F59E0B;
+            /* Amber (Time Ticking) */
+
+            --grid-color: #0F172A;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'IBM Plex Mono', monospace;
+            /* Tech-first font */
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* The Grid Background */
+        .technical-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Typography */
+        .font-serif-display {
+            font-family: "Times New Roman", Times, serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Brutalist Box */
+        .brutalist-box {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .brutalist-box:hover {
+            border-color: var(--accent);
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px var(--border);
+        }
+
+        /* Status Dot Pulse */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Marquee */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: scroll 30s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes scroll {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* School Marquee Specifics */
+        .school-marquee-wrapper {
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Selection */
+        ::selection {
+            background: var(--accent);
+            color: #020408;
+        }
+
+        /* Noise Texture */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)" opacity="0.03"/%3E%3C/svg%3E');
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Process Line */
+        .process-line {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        @media(min-width: 768px) {
+            .process-line {
+                left: 50%;
+            }
+        }
+
+        /* School Logos Text Style */
+        .school-logo {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.5);
+            transition: color 0.3s ease;
+            margin-right: 3rem;
+            display: inline-block;
+        }
+
+        .school-logo:hover {
+            color: #fff;
+        }
+
+        /* Image Cycling Animation */
+        @keyframes image-cycle {
+
+            0%,
+            40% {
+                opacity: 0;
+            }
+
+            50%,
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <div class="noise"></div>
+    <div class="technical-grid"></div>
+
+    <!-- Top Bar: Status Line -->
+    <div
+        class="fixed top-0 w-full z-50 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-sm text-[10px] uppercase tracking-widest">
+        <div class="flex justify-between items-center px-4 h-12">
+            <div class="flex items-center gap-4">
+                <div class="status-dot"></div>
+                <span class="text-[var(--accent)]">Deal_Flow_Engine: ACTIVE</span>
+                <span class="text-[var(--text-muted)]">|</span>
+                <span>Paris_SF_Oxford</span>
+            </div>
+            <div class="hidden md:block">
+                CARYL OBAM <span class="text-[var(--text-muted)]">//</span> SEARCH_ARCHITECT
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#audit"
+                    class="hover:text-[var(--accent)] transition-colors border border-[var(--border)] px-3 py-1 hover:border-[var(--accent)]">
+                    [ DEPLOY_SYSTEM ]
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section: The Manifesto -->
+    <main
+        class="pt-32 pb-20 px-4 md:px-12 max-w-[1600px] mx-auto border-l border-r border-[var(--border)] min-h-screen flex flex-col justify-center relative">
+
+        <!-- Vertical decorative lines -->
+        <div class="absolute top-0 bottom-0 left-1/4 w-px bg-[var(--border)] hidden md:block -z-10"></div>
+        <div class="absolute top-0 bottom-0 left-3/4 w-px bg-[var(--border)] hidden md:block -z-10"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+            <!-- Hero Image (Humanizing Element) -->
+            <div class="md:col-span-4 flex justify-center md:justify-start mb-8 md:mb-0">
+                <div
+                    class="relative w-64 h-64 md:w-80 md:h-80 border border-[var(--border)] p-2 bg-[var(--panel)] rotate-3 hover:rotate-0 transition-transform duration-500 group">
+                    <!-- Base Image (Always visible, acts as background) -->
+                    <img src="Capture%20d'%C3%A9cran%202025-10-17%20170854.jpg" alt="Caryl Obam"
+                        class="absolute inset-2 w-[calc(100%-1rem)] h-[calc(100%-1rem)] object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                        style="object-position: top;">
+
+                    <!-- Alternating Image (Fades in and out) -->
+                    <img src="caryl_profile_alt.png" alt="Caryl Obam"
+                        class="absolute inset-2 w-[calc(100%-1rem)] h-[calc(100%-1rem)] object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                        style="object-position: top; animation: image-cycle 10s infinite;">
+
+                    <div
+                        class="absolute bottom-4 right-4 bg-[var(--bg)] border border-[var(--border)] px-3 py-1 text-[10px] uppercase text-[var(--accent)] z-10">
+                        Caryl Obam
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-8">
+                <!-- Use Case: The Ticking Clock -->
+                <div
+                    class="mb-6 inline-flex items-center gap-3 border border-[var(--warning)] text-[var(--warning)] px-4 py-2 text-xs font-bold uppercase tracking-widest bg-[var(--warning)]/5">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    Warning: The 24-month clock is ticking
+                </div>
+
+                <h1 class="text-5xl md:text-7xl lg:text-8xl leading-[0.95] font-serif-display text-white mb-8">
+                    I Automate the<br>
+                    <span class="text-[var(--text-muted)] font-serif-display italic">Search Fund Grunt Work.</span>
+                </h1>
+
+                <p
+                    class="text-lg md:text-xl text-[var(--text-muted)] max-w-2xl leading-relaxed font-sans border-l-2 border-[var(--accent)] pl-6 mb-8">
+                    You didn't get an MBA from a top school to format LOIs or copy-paste data from BizBuySell. <br><br>
+                    I architect <strong>Proprietary Deal Operating Systems</strong> that let you bypass brokers, ignore
+                    auctions, and speak directly to off-market owners.
+                </p>
+
+                <!-- Data Points -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl">
+                    <div>
+                        <div class="text-2xl font-serif-display text-white">10k+</div>
+                        <div class="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">Leads Scraped</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-serif-display text-white">20h+</div>
+                        <div class="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">Saved / Week</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-serif-display text-white">6.0x</div>
+                        <div class="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">Multiple Avoided
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-serif-display text-white">$15k+</div>
+                        <div class="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">Legal Fees Saved
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target Audience: Top Schools -->
+        <div class="mt-24 border-t border-[var(--border)] pt-8">
+            <p class="text-[10px] uppercase text-[var(--text-muted)] tracking-widest mb-6 text-center md:text-left">
+                Designed for Searchers from:</p>
+
+            <!-- Scrolling Marquee for Schools -->
+            <div class="school-marquee-wrapper overflow-hidden w-full relative">
+                <div class="marquee-content">
+                    <span class="school-logo">Harvard Business School</span>
+                    <span class="school-logo">Stanford GSB</span>
+                    <span class="school-logo">Wharton</span>
+                    <span class="school-logo">INSEAD</span>
+                    <span class="school-logo">Chicago Booth</span>
+                    <span class="school-logo">MIT Sloan</span>
+                    <span class="school-logo">Columbia Business School</span>
+                    <span class="school-logo">London Business School</span>
+                    <span class="school-logo">HEC Paris</span>
+                    <span class="school-logo">Kellogg</span>
+                    <span class="school-logo">Tuck</span>
+                    <span class="school-logo">Yale SOM</span>
+                    <span class="school-logo">Berkeley Haas</span>
+                    <span class="school-logo">IESE Business School</span>
+                    <span class="school-logo">Oxford Saïd</span>
+                    <span class="school-logo">Cambridge Judge</span>
+                    <span class="school-logo">CEIBS</span>
+                    <!-- Duplicates for smooth scrolling -->
+                    <span class="school-logo">Harvard Business School</span>
+                    <span class="school-logo">Stanford GSB</span>
+                    <span class="school-logo">Wharton</span>
+                    <span class="school-logo">INSEAD</span>
+                    <span class="school-logo">Chicago Booth</span>
+                    <span class="school-logo">MIT Sloan</span>
+                    <span class="school-logo">Columbia Business School</span>
+                    <span class="school-logo">London Business School</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Section: The Process (Journey Map) -->
+    <section id="process" class="py-32 relative border-t border-[var(--border)] bg-[var(--panel)]">
+        <div class="max-w-[1200px] mx-auto px-6 relative">
+
+            <div class="text-center mb-24">
+                <h2 class="text-xs font-bold uppercase text-[var(--accent)] mb-4">[ THE_LIFECYCLE_PROTOCOL ]</h2>
+                <h3 class="text-4xl md:text-5xl font-serif-display text-white">From Launch to LOI</h3>
+                <p class="text-[var(--text-muted)] mt-4 font-sans max-w-xl mx-auto text-sm">
+                    Mapping technical automation directly to the legal and operational realities of the Goodwin Procter
+                    Search Fund documents.
+                </p>
+            </div>
+
+            <div class="relative">
+                <div class="process-line"></div>
+
+                <!-- Phase 1: Launch -->
+                <div class="grid md:grid-cols-2 gap-12 mb-24 relative items-center">
+                    <!-- Left: The Challenge -->
+                    <div class="md:text-right md:pr-12">
+                        <div
+                            class="inline-block border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-4">
+                            01. Phase 01: Formation</div>
+                        <h4 class="text-2xl font-serif-display text-white mb-2">Capital Formation & Compliance</h4>
+                        <p class="text-[var(--text-muted)] text-sm leading-relaxed mb-4">
+                            Managing 15-20 investors manually is chaos. Tracking <em>Accredited Investor
+                                Questionnaires</em> and <em>Subscription Agreements</em> via email leads to errors.
+                            <br><span class="text-[var(--warning)] text-xs uppercase">Loss: 20+ Hours/Week in
+                                Admin.</span>
+                        </p>
+                    </div>
+
+                    <!-- Center Node -->
+                    <div
+                        class="absolute left-[24px] md:left-1/2 w-4 h-4 bg-[var(--bg)] border-2 border-[var(--accent)] rounded-full transform -translate-x-1/2 z-10">
+                    </div>
+
+                    <!-- Right: The Solution -->
+                    <div class="pl-12 md:pl-12">
+                        <div class="brutalist-box p-6 border-l-4 border-l-[var(--accent)]">
+                            <h5 class="font-bold text-white mb-1 flex items-center gap-2">
+                                <i data-lucide="monitor" class="w-4 h-4 text-[var(--accent)]"></i> Automated Investor
+                                Onboarding
+                            </h5>
+                            <p class="text-xs text-[var(--text-muted)] mb-3">
+                                Deployment of a secure portal that digitizes the <strong>PPM</strong> and automates the
+                                execution of the <strong>LLC Operating Agreement</strong>.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[var(--border)]">
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-file-signature"></i> DocuSign API</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-table"></i> Airtable</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-align-justify"></i> Typeform</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-toolbox"></i> Retool</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Phase 2: Sourcing -->
+                <div class="grid md:grid-cols-2 gap-12 mb-24 relative items-center">
+                    <!-- Right: The Challenge (Swap for zigzag effect on desktop) -->
+                    <div class="md:col-start-2 md:pl-12 order-1 md:order-2">
+                        <div
+                            class="inline-block border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-4">
+                            02. Phase 02: Sourcing</div>
+                        <h4 class="text-2xl font-serif-display text-white mb-2">The Broker Trap</h4>
+                        <p class="text-[var(--text-muted)] text-sm leading-relaxed mb-4">
+                            Manually scraping BizBuySell. Paying "Finders Fees." Competing in auctions.
+                            <br><span class="text-[var(--warning)] text-xs uppercase">Loss: 3x Higher Multiples
+                                paid.</span>
+                        </p>
+                    </div>
+
+                    <!-- Center Node -->
+                    <div
+                        class="absolute left-[24px] md:left-1/2 w-4 h-4 bg-[var(--bg)] border-2 border-[#F26522] rounded-full transform -translate-x-1/2 z-10">
+                    </div>
+
+                    <!-- Left: The Solution -->
+                    <div class="pl-12 md:pr-12 md:text-right order-2 md:order-1">
+                        <div
+                            class="brutalist-box p-6 border-l-4 border-l-[#F26522] md:border-l-0 md:border-r-4 md:border-r-[#F26522]">
+                            <h5 class="font-bold text-white mb-1 flex items-center gap-2 md:flex-row-reverse">
+                                <i data-lucide="database" class="w-4 h-4 text-[#F26522]"></i> n8n Sourcing Engine
+                            </h5>
+                            <p class="text-xs text-[var(--text-muted)] mb-3">
+                                Custom <strong>n8n workflows</strong> that scrape niche industry associations (HVAC, B2B
+                                SaaS). Automating the <strong>Finder's Fee Agreement</strong> flow for intermediaries.
+                                enriching owner data.
+                            </p>
+                            <div class="flex flex-wrap gap-2 md:justify-end mt-4 pt-4 border-t border-[var(--border)]">
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-bolt"></i> n8n</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-rocket"></i> Apollo API</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-layer-group"></i> Clay</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-magic"></i> Make</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-ghost"></i> PhantomBuster</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 3: Diligence -->
+                <div class="grid md:grid-cols-2 gap-12 mb-24 relative items-center">
+                    <!-- Left: The Challenge -->
+                    <div class="md:text-right md:pr-12">
+                        <div
+                            class="inline-block border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-4">
+                            03. Phase 03: Diligence</div>
+                        <h4 class="text-2xl font-serif-display text-white mb-2">Information Asymmetry</h4>
+                        <p class="text-[var(--text-muted)] text-sm leading-relaxed mb-4">
+                            Sellers hide risks in 50-page CIMs. You waste weeks analyzing deals that don't meet the
+                            <em>Stanford 2020 Study</em> benchmarks.
+                            <br><span class="text-[var(--warning)] text-xs uppercase">Loss: "Dead Deal" costs.</span>
+                        </p>
+                    </div>
+
+                    <!-- Center Node -->
+                    <div
+                        class="absolute left-[24px] md:left-1/2 w-4 h-4 bg-[var(--bg)] border-2 border-[#3B82F6] rounded-full transform -translate-x-1/2 z-10">
+                    </div>
+
+                    <!-- Right: The Solution -->
+                    <div class="pl-12 md:pl-12">
+                        <div class="brutalist-box p-6 border-l-4 border-l-[#3B82F6]">
+                            <h5 class="font-bold text-white mb-1 flex items-center gap-2">
+                                <i data-lucide="brain-circuit" class="w-4 h-4 text-[#3B82F6]"></i> The AI Analyst (LLM)
+                            </h5>
+                            <p class="text-xs text-[var(--text-muted)] mb-3">
+                                Proprietary RAG agents that ingest PDF CIMs. They extract EBITDA, Revenue Concentration,
+                                and instantly draft the <strong>Indication of Interest (IOI)</strong>.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[var(--border)]">
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-brain"></i> OpenAI o1</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-brain"></i> Anthropic</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-database"></i> Pinecone</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-link"></i> LangChain</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 4: Execution -->
+                <div class="grid md:grid-cols-2 gap-12 relative items-center">
+                    <!-- Right: The Challenge -->
+                    <div class="md:col-start-2 md:pl-12 order-1 md:order-2">
+                        <div
+                            class="inline-block border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-4">
+                            04. Phase 04: Execution</div>
+                        <h4 class="text-2xl font-serif-display text-white mb-2">Legal Friction</h4>
+                        <p class="text-[var(--text-muted)] text-sm leading-relaxed mb-4">
+                            Drafting the <strong>Letter of Intent (LOI)</strong> and managing <strong>NDA
+                                Joinders</strong> for investors manually is slow and expensive.
+                            <br><span class="text-[var(--warning)] text-xs uppercase">Loss: $15k+ in Legal Fees.</span>
+                        </p>
+                    </div>
+
+                    <!-- Center Node -->
+                    <div
+                        class="absolute left-[24px] md:left-1/2 w-4 h-4 bg-[var(--bg)] border-2 border-[var(--warning)] rounded-full transform -translate-x-1/2 z-10">
+                    </div>
+
+                    <!-- Left: The Solution -->
+                    <div class="pl-12 md:pr-12 md:text-right order-2 md:order-1">
+                        <div
+                            class="brutalist-box p-6 border-l-4 border-l-[var(--warning)] md:border-l-0 md:border-r-4 md:border-r-[var(--warning)]">
+                            <h5 class="font-bold text-white mb-1 flex items-center gap-2 md:flex-row-reverse">
+                                <i data-lucide="file-text" class="w-4 h-4 text-[var(--warning)]"></i> Deal Ops
+                                Automation
+                            </h5>
+                            <p class="text-xs text-[var(--text-muted)] mb-3">
+                                Auto-generation of LOIs based on standard templates. Automated distribution of
+                                <strong>Confidentiality Agreements</strong> to potential lenders.
+                            </p>
+                            <div class="flex flex-wrap gap-2 md:justify-end mt-4 pt-4 border-t border-[var(--border)]">
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-file-signature"></i> DocuSign API</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fab fa-google-drive"></i> Google Drive API</span>
+                                <span
+                                    class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono flex items-center gap-1"><i
+                                        class="fas fa-book"></i> Notion API</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Searcher Network (Social Proof with Human Faces) -->
+    <section class="py-24 bg-[var(--bg)] border-t border-[var(--border)] relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full bg-[var(--accent)]/5 -z-10"></div>
+        <div class="max-w-[1200px] mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-xs font-bold uppercase text-[var(--accent)] mb-4">[ THE_NETWORK ]</h2>
+                <h3 class="text-3xl md:text-4xl font-serif-display text-white">Empowering the Next Generation</h3>
+                <p class="text-[var(--text-muted)] mt-4 text-sm">Join the operators who have automated their path to
+                    ownership.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Profile 1 -->
+                <div class="brutalist-box p-6 border border-[var(--border)] bg-[var(--panel)]/50 backdrop-blur-sm">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border border-[var(--border)]">
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&h=150"
+                                alt="Searcher Profile"
+                                class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500">
+                        </div>
+                        <div>
+                            <p class="text-white text-sm font-bold">Alex M.</p>
+                            <p class="text-[10px] text-[var(--text-muted)] uppercase">Stanford GSB '23</p>
+                        </div>
+                    </div>
+                    <p class="text-[var(--text-muted)] text-xs italic">"The n8n sourcing engine completely changed our
+                        pipeline. We went from 5 leads a week to 50 verified owner conversations."</p>
+                </div>
+
+                <!-- Profile 2 -->
+                <div class="brutalist-box p-6 border border-[var(--border)] bg-[var(--panel)]/50 backdrop-blur-sm">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border border-[var(--border)]">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&h=150"
+                                alt="Searcher Profile"
+                                class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500">
+                        </div>
+                        <div>
+                            <p class="text-white text-sm font-bold">Sarah J.</p>
+                            <p class="text-[10px] text-[var(--text-muted)] uppercase">Harvard Business School '22</p>
+                        </div>
+                    </div>
+                    <p class="text-[var(--text-muted)] text-xs italic">"I was drowning in legal admin. Caryl's automated
+                        LOI generation saved me thousands in legal fees and weeks of time."</p>
+                </div>
+
+                <!-- Profile 3 -->
+                <div class="brutalist-box p-6 border border-[var(--border)] bg-[var(--panel)]/50 backdrop-blur-sm">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border border-[var(--border)]">
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&h=150"
+                                alt="Searcher Profile"
+                                class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500">
+                        </div>
+                        <div>
+                            <p class="text-white text-sm font-bold">David L.</p>
+                            <p class="text-[10px] text-[var(--text-muted)] uppercase">INSEAD '24</p>
+                        </div>
+                    </div>
+                    <p class="text-[var(--text-muted)] text-xs italic">"The AI Analyst is like having a VP of Finance in
+                        your pocket. Instant CIM analysis gave us a massive edge."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 03: The Bio (Credentials) -->
+    <section class="py-24 bg-[var(--bg)] border-t border-b border-[var(--border)]">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="mb-12">
+                <h2 class="text-3xl md:text-4xl font-serif-display mb-4 text-white">The Hybrid Operator</h2>
+                <p class="text-[var(--text-muted)] font-sans max-w-2xl mx-auto leading-relaxed">
+                    I don't just write code. I speak LP. With experience at <strong>HP Tech Ventures</strong>,
+                    <strong>Headline</strong>, and <strong>Dorm Room Fund</strong>, I understand the nuances of Capital
+                    Allocation. I combine that financial context with deep technical expertise from
+                    <strong>Oxford</strong> and <strong>Y Combinator</strong>.
+                </p>
+            </div>
+
+            <div
+                class="grid grid-cols-2 md:grid-cols-4 gap-4 text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                <div
+                    class="p-4 border border-[var(--border)] hover:border-[#3B82F6] hover:text-white transition-colors cursor-default">
+                    <span class="block text-lg mb-1 font-serif-display">Oxford University</span>
+                    IT System Analysis & Design
+                </div>
+                <div
+                    class="p-4 border border-[var(--border)] hover:border-[#F26522] hover:text-white transition-colors cursor-default">
+                    <span class="block text-lg mb-1 font-serif-display">YC W25</span>
+                    AfterQuery (Data Extraction)
+                </div>
+                <div
+                    class="p-4 border border-[var(--border)] hover:border-[#B91C1C] hover:text-white transition-colors cursor-default">
+                    <span class="block text-lg mb-1 font-serif-display">Stanford</span>
+                    SSS Program
+                </div>
+                <div
+                    class="p-4 border border-[var(--border)] hover:border-[var(--accent)] hover:text-white transition-colors cursor-default">
+                    <span class="block text-lg mb-1 font-serif-display">Searchfunder</span>
+                    Verified
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Proof of Work (Fictive Deployments) -->
+    <section class="py-24 bg-[var(--panel)] border-t border-[var(--border)]">
+        <div class="max-w-[1200px] mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-xs font-bold uppercase text-[var(--accent)] mb-4">[ RECENT_DEPLOYMENTS ]</h2>
+                <h3 class="text-3xl md:text-4xl font-serif-display text-white">Systems in Production</h3>
+                <p class="text-[var(--text-muted)] mt-4 text-sm">Architected, Deployed, and Generating ROI.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Project 1 -->
+                <div class="brutalist-box group relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-[var(--accent)]"></div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-6">
+                            <h4 class="text-xl font-bold text-white">HVAC Rollup OS</h4>
+                            <span
+                                class="text-[10px] border border-[var(--accent)] text-[var(--accent)] px-2 py-1 uppercase">Active</span>
+                        </div>
+                        <p class="text-[var(--text-muted)] text-sm mb-6">
+                            End-to-end automation for a $50M HVAC rollup. Ingests leads from ServiceTitan, enriches
+                            owner data via Clearbit, and automates SMS outreach.
+                        </p>
+                        <div class="flex gap-2 mb-6">
+                            <span
+                                class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono">Twilio</span>
+                            <span
+                                class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono">Airtable</span>
+                            <span
+                                class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono">OpenAI</span>
+                        </div>
+                        <div class="border-t border-[var(--border)] pt-4 flex justify-between items-center">
+                            <span class="text-[10px] text-[var(--text-muted)] uppercase">ROI: 40hrs/week
+                                saved</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[var(--accent)]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="brutalist-box group relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-[#3B82F6]"></div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-6">
+                            <h4 class="text-xl font-bold text-white">SaaS Diligence Bot</h4>
+                            <span
+                                class="text-[10px] border border-[#3B82F6] text-[#3B82F6] px-2 py-1 uppercase">Deployed</span>
+                        </div>
+                        <p class="text-[var(--text-muted)] text-sm mb-6">
+                            RAG-based agent that reads 100+ page CIMs and extracts key SaaS metrics (Churn, LTV/CAC,
+                            Net
+                            Retention) into a structured investment memo.
+                        </p>
+                        <div class="flex gap-2 mb-6">
+                            <span
+                                class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono">Python</span>
+                            <span
+                                class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono">LangChain</span>
+                            <span
+                                class="text-[10px] bg-[#0F172A] border border-[#334155] text-white px-2 py-1 font-mono">Pinecone</span>
+                        </div>
+                        <div class="border-t border-[var(--border)] pt-4 flex justify-between items-center">
+                            <span class="text-[10px] text-[var(--text-muted)] uppercase">Speed: 50x Faster
+                                Analysis</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#3B82F6]"></i>
+                        </div>
+                    </div>
+                    <div
+                        class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[var(--accent)]/5 to-transparent pointer-events-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Lead Magnets (The Starter Kit) -->
+    <section class="py-24 bg-[var(--bg)] border-t border-[var(--border)] relative">
+        <div class="max-w-[1200px] mx-auto px-6 relative z-10">
+            <div class="grid md:grid-cols-2 gap-16 items-start">
+                <div>
+                    <h2 class="text-xs font-bold uppercase text-[var(--accent)] mb-4">[ THE_STARTER_KIT ]</h2>
+                    <h3 class="text-3xl md:text-4xl font-serif-display text-white mb-6">Steal My Legal Stack.</h3>
+                    <p class="text-[var(--text-muted)] text-sm mb-8 leading-relaxed">
+                        Don't pay $1,500/hour for standard documents. Access the battle-tested templates used by top
+                        searchers.
+                    </p>
+
+                    <div class="p-4 border border-[var(--warning)] bg-[var(--warning)]/5 mb-8">
+                        <p class="text-[var(--warning)] text-xs font-bold uppercase mb-2"><i data-lucide="lock"
+                                class="w-3 h-3 inline mr-1"></i> Access Restricted</p>
+                        <p class="text-[var(--text-muted)] text-[10px]">Join the "1% Searcher" list to unlock the full
+                            vault.</p>
+                        <div class="mt-4 flex gap-2">
+                            <input type="email" placeholder="Enter your email..."
+                                class="bg-[var(--bg)] border border-[var(--border)] text-white text-xs px-3 py-2 w-full focus:border-[var(--accent)] outline-none">
+                            <a href="https://drive.google.com/drive/folders/1Er4H9_0a6PHfy8U1VRvfbYMe7MFNAdr-?usp=sharing"
+                                target="_blank" onclick="event.stopPropagation();"
+                                class="bg-[var(--accent)] text-[#020408] text-xs font-bold px-4 py-2 uppercase hover:bg-white transition-colors flex items-center justify-center">Unlock</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Document 1 -->
+                    <div
+                        class="p-4 border border-[var(--border)] bg-[var(--panel)] flex items-center justify-between group hover:border-[var(--accent)] transition-all">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 bg-[#0F172A] flex items-center justify-center border border-[var(--border)]">
+                                <i data-lucide="file-text" class="w-5 h-5 text-[var(--text-muted)]"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white text-sm font-bold">Letter of Intent (LOI)</h4>
+                                <p class="text-[10px] text-[var(--text-muted)] uppercase">PDF Template</p>
+                            </div>
+                        </div>
+                        <i data-lucide="download"
+                            class="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)]"></i>
+                    </div>
+
+                    <!-- Document 2 -->
+                    <div
+                        class="p-4 border border-[var(--border)] bg-[var(--panel)] flex items-center justify-between group hover:border-[var(--accent)] transition-all">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 bg-[#0F172A] flex items-center justify-center border border-[var(--border)]">
+                                <i data-lucide="shield" class="w-5 h-5 text-[var(--text-muted)]"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white text-sm font-bold">Standard NDA</h4>
+                                <p class="text-[10px] text-[var(--text-muted)] uppercase">PDF Template</p>
+                            </div>
+                        </div>
+                        <i data-lucide="download"
+                            class="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)]"></i>
+                    </div>
+
+                    <!-- Document 3 -->
+                    <div
+                        class="p-4 border border-[var(--border)] bg-[var(--panel)] flex items-center justify-between group hover:border-[var(--accent)] transition-all">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 bg-[#0F172A] flex items-center justify-center border border-[var(--border)]">
+                                <i data-lucide="dollar-sign" class="w-5 h-5 text-[var(--text-muted)]"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white text-sm font-bold">Finder's Fee Agreement</h4>
+                                <p class="text-[10px] text-[var(--text-muted)] uppercase">PDF Template</p>
+                            </div>
+                        </div>
+                        <i data-lucide="download"
+                            class="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)]"></i>
+                    </div>
+                    <!-- Document 4 -->
+                    <div
+                        class="p-4 border border-[var(--border)] bg-[var(--panel)] flex items-center justify-between group hover:border-[var(--accent)] transition-all">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 bg-[#0F172A] flex items-center justify-center border border-[var(--border)]">
+                                <i data-lucide="file-check" class="w-5 h-5 text-[var(--text-muted)]"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-white text-sm font-bold">Indication of Interest</h4>
+                                <p class="text-[10px] text-[var(--text-muted)] uppercase">PDF Template</p>
+                            </div>
+                        </div>
+                        <i data-lucide="download"
+                            class="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)]"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: The Academy -->
+    <section class="py-24 bg-[var(--bg)] border-t border-[var(--border)] relative">
+        <div class="max-w-[1200px] mx-auto px-6 relative z-10">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-xs font-bold uppercase text-[var(--accent)] mb-4">[ THE_ACADEMY ]</h2>
+                    <h3 class="text-3xl md:text-4xl font-serif-display text-white mb-6">Master the Machine.</h3>
+                    <p class="text-[var(--text-muted)] text-sm mb-8 leading-relaxed">
+                        I don't just build the systems; I teach you how to run them. Join the <strong>AI for
+                            Searchers</strong> cohort and learn to build your own sourcing engines.
+                    </p>
+                    <div class="flex flex-col gap-4">
+                        <a href="#"
+                            class="flex items-center justify-between p-4 border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] transition-all group">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="w-12 h-12 bg-[#0F172A] flex items-center justify-center border border-[var(--border)]">
+                                    <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-sm">AI for Searchers Course</h4>
+                                    <p class="text-[10px] text-[var(--text-muted)] uppercase">NotebookLM & n8n Mastery
+                                    </p>
+                                </div>
+                            </div>
+                            <span
+                                class="text-[10px] bg-[var(--accent)] text-[#020408] px-2 py-1 font-bold uppercase group-hover:bg-white">Join
+                                Waitlist</span>
+                        </a>
+                        <a href="https://whop.com/hybrid-searchfunders-llc/search-fund-os/" target="_blank"
+                            class="flex items-center justify-between p-4 border border-[var(--border)] bg-[var(--bg)] hover:border-[#F26522] transition-all group">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="w-12 h-12 bg-[#0F172A] flex items-center justify-center border border-[var(--border)]">
+                                    <i data-lucide="users" class="w-6 h-6 text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-sm">Whop Community</h4>
+                                    <p class="text-[10px] text-[var(--text-muted)] uppercase">Private Operator Network
+                                    </p>
+                                </div>
+                            </div>
+                            <span
+                                class="text-[10px] border border-[var(--text-muted)] text-[var(--text-muted)] px-2 py-1 font-bold uppercase group-hover:text-white group-hover:border-white">Apply
+                                Now</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="brutalist-box p-8 border-2 border-[var(--accent)] relative bg-[var(--bg)]">
+                        <div
+                            class="absolute -top-3 -right-3 bg-[var(--accent)] text-[#020408] text-[10px] font-bold px-2 py-1 uppercase">
+                            New Cohort Q1 2025</div>
+                        <h4 class="text-2xl font-serif-display text-white mb-4">Curriculum</h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-sm text-[var(--text-muted)]"><i
+                                    data-lucide="check-circle" class="w-4 h-4 text-[var(--accent)]"></i>
+                                <span>Automating BizBuySell Scraping</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-[var(--text-muted)]"><i
+                                    data-lucide="check-circle" class="w-4 h-4 text-[var(--accent)]"></i> <span>Building
+                                    RAG Agents for CIM Analysis</span></li>
+                            <li class="flex items-center gap-3 text-sm text-[var(--text-muted)]"><i
+                                    data-lucide="check-circle" class="w-4 h-4 text-[var(--accent)]"></i>
+                                <span>Programmatic SEO for Deal Flow</span>
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-[var(--text-muted)]"><i
+                                    data-lucide="check-circle" class="w-4 h-4 text-[var(--accent)]"></i> <span>No-Code
+                                    Operations Dashboard</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="https://cal.com/carylobam/30min" target="_blank" </section>
+    </section>
+
+    <!-- Section: Booking (Cal.com) -->
+    <section class="py-32 bg-[var(--bg)] border-t border-[var(--border)]">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-xs font-bold uppercase text-[var(--accent)] mb-8">[ FREE AI CALL ]</h2>
+
+            <!-- Vocal Agent Placeholder -->
+            <div id="vocal-agent-root" class="py-8"></div>
+
+            <h3 class="text-4xl md:text-5xl font-serif-display text-white mb-8">Architect Your Automation</h3>
+            <p class="text-[var(--text-muted)] mb-12 max-w-xl mx-auto">
+                Book a 30-minute audit to review your current search stack and identify high-leverage automation
+                opportunities.
+            </p>
+            <div class="flex justify-center">
+                <a href="https://cal.com/carylobam/30min" target="_blank"
+                    class="inline-flex items-center gap-3 bg-[var(--accent)] text-[#020408] font-bold uppercase tracking-widest text-sm px-8 py-4 hover:bg-white hover:scale-105 transition-all duration-300 brutalist-box border-0">
+                    <i data-lucide="calendar" class="w-4 h-4"></i> Book Strategy Call
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer: The Close -->
+    <footer id="audit" class="bg-[var(--panel)] py-32 relative overflow-hidden">
+        <!-- Marquee -->
+        <div
+            class="marquee-container border-t border-b border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] py-3 mb-24 rotate-1 absolute top-12 left-0 w-[120%] -translate-x-4 z-0">
+            <div class="marquee-content font-bold uppercase text-xs tracking-widest">
+                System_Ready // Deploy_Infrastructure // Bypass_Brokers // Automate_Outreach // System_Ready //
+                Deploy_Infrastructure // Bypass_Brokers // Automate_Outreach //
+            </div>
+        </div>
+        <div class="max-w-2xl mx-auto px-6 text-center relative z-10 mt-12">
+            <h2 class="text-5xl md:text-7xl font-serif-display mb-12 text-white">
+                Don't be a<br>Generic Buyer.
+            </h2>
+
+            <!-- Loom Video Embed -->
+            <div
+                class="relative w-full aspect-video mb-16 rounded-lg overflow-hidden border border-[var(--border)] shadow-2xl bg-[var(--panel)]">
+                <iframe
+                    src="https://www.loom.com/embed/f2e6c5c27ed94555b29412afd3e53e8e?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true"
+                    frameborder="0" webkitallowfullscreen mozallowfullscreen allowfullscreen
+                    class="absolute top-0 left-0 w-full h-full">
+                </iframe>
+            </div>
+
+            <a href="mailto:contact@carylobam.com"
+                class="inline-block bg-[var(--accent)] text-[#020408] font-bold uppercase tracking-widest text-sm px-12 py-6 hover:bg-white hover:scale-105 transition-all duration-300 brutalist-box border-0">
+                Deploy My System
+            </a>
+            <div
+                class="mt-24 flex justify-between text-[10px] uppercase text-[var(--text-muted)] border-t border-[var(--border)] pt-4 font-mono">
+                <div>© 2025 Caryl Obam</div>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white">LinkedIn</a>
+                    <a href="#" class="hover:text-white">Searchfunder</a>
+                    <a href="#" class="hover:text-white">Email</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Reveal elements
+        const revealElements = document.querySelectorAll('.brutalist-box, h1, h2, h3, p, li');
+
+        revealElements.forEach(el => {
+            gsap.fromTo(el, {
+                y: 20,
+                opacity: 0
+            }, {
+                y: 0,
+                opacity: 1,
+                duration: 0.8,
+                ease: "power2.out",
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 90%",
+                }
+            });
+        });
+
+        // Smooth Parallax for Grid
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.querySelector('.technical-grid').style.transform = `translateY(${scrolled * 0.5}px)`;
+        });
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+
+    <!-- Vocal Agent Scripts -->
+    <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0"
+      }
+    }
+    </script>
+    <script type="module" src="components/ProxyAgent.js"></script>
+</body>
+
+</html>
