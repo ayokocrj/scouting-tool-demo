@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+    --color-ef-purple: rgb(29, 0, 64);
+    --color-ef-orange: rgb(255, 116, 72);
+    --color-ef-orange-bright: rgb(246, 65, 33);
+    --color-ef-white: rgb(223, 234, 234);
+    --color-ef-black: rgb(0, 0, 0);
+
+    --font-sans: "neue-haas-grotesk-display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-serif: "PS Times", "Times New Roman", Times, serif;
+}
+
+/* EF Identity Variables */
+:root {
+    --ef-purple: rgb(29, 0, 64);
+    --ef-orange: rgb(255, 116, 72);
+    --ef-orange-bright: rgb(246, 65, 33);
+    --ef-white: rgb(223, 234, 234);
+    --ef-black: rgb(0, 0, 0);
+}
+
+body {
+    background-color: var(--ef-white);
+    color: var(--ef-purple);
+    font-family: var(--font-sans);
+    font-size: 21px;
+    font-weight: 600;
+    overflow-x: hidden;
+}
+
+/* Typography Utilities */
+.font-serif-main {
+    font-family: var(--font-serif);
+    font-weight: 400;
+}
+
+.font-sans-display {
+    font-family: var(--font-sans);
+    font-weight: 600;
+}
+
+/* Brutalist Utilities */
+.sharp-edge {
+    border-radius: 0px !important;
+}
+
+.ef-border {
+    border: 2px solid var(--ef-purple);
+}
+
+.ef-btn {
+    background-color: var(--ef-orange);
+    color: var(--ef-white);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    text-transform: uppercase;
+    border-radius: 0px;
+    transition: all 0.2s;
+    border: 2px solid var(--ef-orange);
+    letter-spacing: 0.05em;
+}
+
+.ef-btn:hover {
+    background-color: var(--ef-white);
+    color: var(--ef-orange);
+    box-shadow: 4px 4px 0px var(--ef-purple);
+    transform: translate(-2px, -2px);
+}
+
+.ef-btn-outline {
+    background-color: transparent;
+    color: var(--ef-purple);
+    border: 2px solid var(--ef-purple);
+    font-weight: 600;
+    text-transform: uppercase;
+    border-radius: 0px;
+    letter-spacing: 0.05em;
+}
+
+.ef-btn-outline:hover {
+    background-color: var(--ef-purple);
+    color: var(--ef-white);
+}
+
+/* Tabs */
+.tab-btn {
+    border-bottom: 2px solid transparent;
+    color: #666;
+}
+
+.tab-btn.active {
+    border-bottom: 2px solid var(--ef-purple);
+    color: var(--ef-purple);
+    font-weight: bold;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--ef-white);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--ef-purple);
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.animate-enter {
+    animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
