@@ -1,0 +1,18 @@
+# Secrets
+infrastructure/.env
+.env
+.env.local
+
+# Databases
+scratch/*.sqlite
+scratch/*.sqlite-wal
+scratch/*.sqlite-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# OS-specific files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

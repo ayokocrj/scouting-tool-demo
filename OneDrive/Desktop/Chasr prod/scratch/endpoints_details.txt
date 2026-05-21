@@ -1,0 +1,801 @@
+=== Found at line 443 ===
+438: ## Current ranking endpoints
+439: 
+440: | Goal                      | Endpoint                                         | Sort recipe                                                        |
+441: | ------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+442: | Brandtracker current rank | `GET /v1/brandtrackers/{brandtrackerId}/top-ads` | `sortBy=currentRank`                                               |
+443: | Workspace current rank    | `GET /v1/workspace/top-ads`                      | `sortBy=currentRank`                                               |
+444: | Reach ranking             | `/top-ads`                                       | `sortBy=reach`, `reachDelta1d`, `reachDelta7d`, or `reachDelta30d` |
+445: | Rank movers               | `/top-ads`                                       | `sortBy=rankDelta7d`, `rankDelta14d`, or `rankDelta30d`            |
+446: 
+447: `period` and `snapshotDate` are deprecated compatibility parameters on these canonical top-ads ranking paths and are ignored. The response rank fields may appear as `rank` / `currentRank` depending on the object you are reading.
+448: 
+449: ```bash title="Current rank example"
+450: export TT_API_BASE_URL="https://api.trendtrack.io"
+451: curl -s "$TT_API_BASE_URL/v1/brandtrackers/$BT/top-ads?sortBy=currentRank&limit=50" \
+452:   -H "Authorization: Bearer $TT_API_KEY"
+453: ```
+454: 
+455: ```bash title="Rank movers example"
+456: curl -s "$TT_API_BASE_URL/v1/brandtrackers/$BT/top-ads?sortBy=rankDelta7d&limit=50" \
+457:   -H "Authorization: Bearer $TT_API_KEY"
+458: ```
+459: 
+460: ## Compatibility ranking endpoints
+461: 
+462: `GET /v1/brandtrackers/{brandtrackerId}/ad-rank`, `GET /v1/brandtrackers/{brandtrackerId}/scaling-ads`, and `GET /v1/workspace/scaling-ads` remain available for existing clients. For new integrations, prefer `/top-ads?sortBy=rankDelta7d|rankDelta14d|rankDelta30d`.
+463: 
+464: Compatibility notes:
+465: 
+466: - `timeWindow=last7d|last14d|last30d` maps to the corresponding rank-delta ranking.
+467: - `snapshotDate` is deprecated and ignored on the ES-backed compatibility path.
+468: - `trajectory` may be an empty array on the ES-backed path.
+469: 
+470: ## Historical and freshness-aware endpoints
+471: 
+472: Other analytics endpoints can still use rolling windows and snapshot anchors. Check each operation page for the exact parameter name.
+473: 
+474: | Endpoint family                                                     | Parameter                                | Recommended default                         | Notes                                                                                                         |
+475: | ------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+476: | Brandtracker hooks, landing pages, creatives, media mix, demography | `timePeriod`                             | Operation default, often `last7d`/`last30d` | Historical/freshness semantics still apply where documented.                                                  |
+477: | Brandtracker overview                                               | `topAdsPeriod`, `landingPagesTimePeriod` | Operation default                           | Overview keeps its documented aggregate controls. Use `/top-ads?sortBy=...` for dedicated ranking drilldowns. |
+478: | Workspace aggregate analytics                                       | `period`                                 | Operation default                           | Applies to historical aggregate endpoints such as hooks, landing pages, ad copies, and media mix.             |
+479: 
+480: ## `snapshotDate` — historical anchor date
+481: 
+482: Where supported, `snapshotDate` fixes the "as-of" moment used to interpret statuses and resolve historical counts. It accepts a `YYYY-MM-DD` date or the literal string `latest`.
+483: 
+484: - **Omitted** (or `latest`) — historical analytics endpoints resolve to the latest **ready** snapshot date, not the latest scheduled/indexing date.
+485: - **Specific date** — the response is reconstructed as it would have been on that date. `status: "active"` is interpreted relative to that snapshot.
+486: 
+487: ## Snapshot readiness and freshness checks
+488: 
+489: Use these endpoints when you need explicit freshness guarantees:
+490: 
+491: - `GET /v1/brandtrackers/{brandtrackerId}/snapshots` returns:
+492:   - `latestReadyDate`
+493:   - `latestScheduledDate`
+494:   - per-date readiness status (for example ready vs indexing)
+495: - `GET /v1/system/freshness` returns global readiness (`latestReadyDate`, `latestScheduledDate`, `dataFreshnessLagDays`).
+496: 
+497: ## Common pitfalls
+498: 
+499: - **Adding `period` to top-ads ranking calls.** It is accepted for compatibility but ignored. Choose the ranking with `sortBy` instead.
+500: - **Using `/scaling-ads` for new rank-mover integrations.** Prefer `/top-ads?sortBy=rankDelta7d`, `rankDelta14d`, or `rankDelta30d`; compatibility endpoints may return empty `trajectory`.
+501: - **Treating `latestScheduledDate` as query-ready.** Scheduled/indexing can be ahead of ready data; use `latestReadyDate` for stable historical reporting.
+502: 
+503: ## Recommended defaults for agents
+504: 
+505: When building an agent that surveys a brandtracker once per session:
+506: 
+507: 1. Resolve the brand with `GET /v1/brandtrackers?page=1&limit=100` and carry the matching `data[].id` as `brandtrackerId`.
+508: 2. Start with `GET /v1/brandtrackers/{brandtrackerId}/overview` for a broad read.
+509: 3. Use `GET /v1/brandtrackers/{brandtrackerId}/top-ads?sortBy=currentRank` for current winners.
+510: 4. Use `sortBy=rankDelta7d`, `rankDelta14d`, or `rankDelta30d` for rank movers.
+511: 5. Optionally check `GET /v1/system/freshness` when historical freshness is critical.
+512: 
+513: 
+514: ---
+515: 
+516: # Troubleshooting
+517: Source: https://docs.trendtrack.io/docs/guides/troubleshooting
+518: 
+519: Every API error returns the same envelope. Always parse `error.code`, not the human message:
+520: 
+521: ```json title="Stable error envelope"
+522: {
+
+==================================================
+
+=== Found at line 462 ===
+457:   -H "Authorization: Bearer $TT_API_KEY"
+458: ```
+459: 
+460: ## Compatibility ranking endpoints
+461: 
+462: `GET /v1/brandtrackers/{brandtrackerId}/ad-rank`, `GET /v1/brandtrackers/{brandtrackerId}/scaling-ads`, and `GET /v1/workspace/scaling-ads` remain available for existing clients. For new integrations, prefer `/top-ads?sortBy=rankDelta7d|rankDelta14d|rankDelta30d`.
+463: 
+464: Compatibility notes:
+465: 
+466: - `timeWindow=last7d|last14d|last30d` maps to the corresponding rank-delta ranking.
+467: - `snapshotDate` is deprecated and ignored on the ES-backed compatibility path.
+468: - `trajectory` may be an empty array on the ES-backed path.
+469: 
+470: ## Historical and freshness-aware endpoints
+471: 
+472: Other analytics endpoints can still use rolling windows and snapshot anchors. Check each operation page for the exact parameter name.
+473: 
+474: | Endpoint family                                                     | Parameter                                | Recommended default                         | Notes                                                                                                         |
+475: | ------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+476: | Brandtracker hooks, landing pages, creatives, media mix, demography | `timePeriod`                             | Operation default, often `last7d`/`last30d` | Historical/freshness semantics still apply where documented.                                                  |
+477: | Brandtracker overview                                               | `topAdsPeriod`, `landingPagesTimePeriod` | Operation default                           | Overview keeps its documented aggregate controls. Use `/top-ads?sortBy=...` for dedicated ranking drilldowns. |
+478: | Workspace aggregate analytics                                       | `period`                                 | Operation default                           | Applies to historical aggregate endpoints such as hooks, landing pages, ad copies, and media mix.             |
+479: 
+480: ## `snapshotDate` — historical anchor date
+481: 
+482: Where supported, `snapshotDate` fixes the "as-of" moment used to interpret statuses and resolve historical counts. It accepts a `YYYY-MM-DD` date or the literal string `latest`.
+483: 
+484: - **Omitted** (or `latest`) — historical analytics endpoints resolve to the latest **ready** snapshot date, not the latest scheduled/indexing date.
+485: - **Specific date** — the response is reconstructed as it would have been on that date. `status: "active"` is interpreted relative to that snapshot.
+486: 
+487: ## Snapshot readiness and freshness checks
+488: 
+489: Use these endpoints when you need explicit freshness guarantees:
+490: 
+491: - `GET /v1/brandtrackers/{brandtrackerId}/snapshots` returns:
+492:   - `latestReadyDate`
+493:   - `latestScheduledDate`
+494:   - per-date readiness status (for example ready vs indexing)
+495: - `GET /v1/system/freshness` returns global readiness (`latestReadyDate`, `latestScheduledDate`, `dataFreshnessLagDays`).
+496: 
+497: ## Common pitfalls
+498: 
+499: - **Adding `period` to top-ads ranking calls.** It is accepted for compatibility but ignored. Choose the ranking with `sortBy` instead.
+500: - **Using `/scaling-ads` for new rank-mover integrations.** Prefer `/top-ads?sortBy=rankDelta7d`, `rankDelta14d`, or `rankDelta30d`; compatibility endpoints may return empty `trajectory`.
+501: - **Treating `latestScheduledDate` as query-ready.** Scheduled/indexing can be ahead of ready data; use `latestReadyDate` for stable historical reporting.
+502: 
+503: ## Recommended defaults for agents
+504: 
+505: When building an agent that surveys a brandtracker once per session:
+506: 
+507: 1. Resolve the brand with `GET /v1/brandtrackers?page=1&limit=100` and carry the matching `data[].id` as `brandtrackerId`.
+508: 2. Start with `GET /v1/brandtrackers/{brandtrackerId}/overview` for a broad read.
+509: 3. Use `GET /v1/brandtrackers/{brandtrackerId}/top-ads?sortBy=currentRank` for current winners.
+510: 4. Use `sortBy=rankDelta7d`, `rankDelta14d`, or `rankDelta30d` for rank movers.
+511: 5. Optionally check `GET /v1/system/freshness` when historical freshness is critical.
+512: 
+513: 
+514: ---
+515: 
+516: # Troubleshooting
+517: Source: https://docs.trendtrack.io/docs/guides/troubleshooting
+518: 
+519: Every API error returns the same envelope. Always parse `error.code`, not the human message:
+520: 
+521: ```json title="Stable error envelope"
+522: {
+523:   "error": {
+524:     "code": "missing_api_key",
+525:     "message": "Missing API key.",
+526:     "requestId": "req_123"
+527:   }
+528: }
+529: ```
+530: 
+531: If you need to contact support, include the `X-Request-Id` response header (or the `requestId` field) — it lets us correlate your call with backend logs instantly.
+532: 
+533: ## 401 — Authentication failed
+534: 
+535: ### `missing_api_key`
+536: 
+537: The `Authorization` header is missing or empty.
+538: 
+539: - Check that you are sending `Authorization: Bearer <key>` (not `x-api-key`, not `Api-Key`).
+540: - Verify your HTTP client isn't stripping custom headers. Some CLIs need `--header` escaping.
+541: 
+
+==================================================
+
+=== Found at line 899 ===
+894: - **URL**: `https://api.trendtrack.io/v1/workspace/folders`
+895: - **Cost**: unmetered.
+896: 
+897: `folderIds` is currently honored on `/v1/workspace/hooks`, `/v1/workspace/ad-copies`, `/v1/workspace/landing-pages`, `/v1/workspace/media-mix`, and `/v1/brandtrackers`. It is **not** accepted on the canonical `/v1/workspace/top-ads` ranking endpoint today — for folder-scoped rankings or rank movers, the recommended pattern is to call `/v1/workspace/top-ads` and filter the response client-side on `brandtracker.folderId`. (`/v1/workspace/scaling-ads` is a legacy compatibility endpoint that still accepts `folderIds`; new integrations should prefer `/v1/workspace/top-ads?sortBy=rankDelta7d` + client-side filtering.)
+898: 
+899: ### 4. Workspace top creatives — `GET /v1/workspace/top-ads`
+900: 
+901: Canonical current-ranking endpoint across every active brandtracker in the workspace, in a single metered call. Use it as the spine of any "what's working right now" dashboard.
+902: 
+903: - **Method**: GET
+904: - **URL**: `https://api.trendtrack.io/v1/workspace/top-ads`
+905: - **Query parameters**: `page`, `limit` (max 100), `sortBy`, `euOnly`, `includeInactive`.
+906: - **`sortBy` values**:
+907:   - `currentRank` — current Facebook page rank.
+908:   - `reach`, `reachDelta1d`, `reachDelta7d`, `reachDelta30d` — reach rankings (`impressions` is an accepted alias for `reach`).
+909:   - `rankDelta7d`, `rankDelta14d`, `rankDelta30d` — rank movers (use these for scaling alerts).
+910: 
+911: ```bash title="Daily top reach mover"
+912: curl -s "https://api.trendtrack.io/v1/workspace/top-ads?sortBy=reachDelta1d&limit=10" \
+913:   -H "Authorization: Bearer $TRENDTRACK_API_KEY"
+914: ```
+915: 
+916: `period` and `snapshotDate` are deprecated on this endpoint and ignored — drive everything from `sortBy`. See <DocLink slug="time-windows">Time windows</DocLink> for the full picture.
+917: 
+918: ### 5. Hooks, ad copies, landing pages — `/v1/workspace/{hooks,ad-copies,landing-pages}`
+919: 
+920: Aggregated creative analytics across the workspace. Same query-param shape on all three.
+921: 
+922: - **Query parameters**: `page`, `limit`, `folderIds` (optional, comma-separated or repeated), and endpoint-specific time controls.
+923: - **Cost**: 1 credit per returned row.
+924: 
+925: ```bash title="Top hooks for a folder"
+926: curl -s "https://api.trendtrack.io/v1/workspace/hooks?folderIds=fold_skincare,fold_supplements&limit=20" \
+927:   -H "Authorization: Bearer $TRENDTRACK_API_KEY"
+928: ```
+929: 
+930: ### 6. Shops discovery — `POST /v1/shops/query`
+931: 
+932: Find Shopify-style shops by category, technology, market, traffic, and ad activity. This is the broader cousin of `/v1/ads/query` — instead of returning ads, it returns the shops that run them.
+933: 
+934: - **Method**: POST
+935: - **URL**: `https://api.trendtrack.io/v1/shops/query`
+936: - **Pagination**: `offset` + `limit` (offset-based, not page-based).
+937: 
+938: ```json title="Skincare shops in France with active Meta ads"
+939: {
+940:   "search": "skincare",
+941:   "searchType": "productName",
+942:   "sortBy": "activeAds",
+943:   "order": "desc",
+944:   "adsTimePeriod": "last30d",
+945:   "minActiveAds": 10,
+946:   "mainMarketCountries": ["FR"],
+947:   "technologies": ["shopify"],
+948:   "limit": 25,
+949:   "offset": 0
+950: }
+951: ```
+952: 
+953: Resolve filter values (categories, technologies, pixels, Shopify apps) ahead of time via `/v1/facets/*` (see recipe 10).
+954: 
+955: ### 7. Shop intelligence — `GET /v1/shops/{shopId}/...`
+956: 
+957: Once you have a `shopId` (from `/v1/lookup` or `/v1/shops/query`), the per-shop endpoints unlock product, social, advertiser, and email history.
+958: 
+959: - `GET /v1/shops/{shopId}/products?sortBy=popularity&limit=10` — best-sellers.
+960: - `GET /v1/shops/{shopId}/socials/history?period=day&days=90` — Facebook/Instagram follower time-series.
+961: - `GET /v1/shops/{shopId}/similar` — adjacent shops to expand prospecting.
+962: - `GET /v1/shops/{shopId}/advertisers` — Facebook pages running ads for this shop.
+963: - `GET /v1/shops/{shopId}/emails?sentAfter=2026-04-01` — recent email campaigns from this shop.
+964: 
+965: Each endpoint is metered per returned row.
+966: 
+967: ### 8. Email campaigns — `POST /v1/emails/query`
+968: 
+969: Workspace-wide promotional email discovery. Useful for tracking competitor campaigns, sale calendars, and launch cadence.
+970: 
+971: ```json title="Black-Friday-style campaigns from premium Shopify shops"
+972: {
+973:   "search": ["sale", "black friday"],
+974:   "searchType": "subject",
+975:   "keywordMode": "any",
+976:   "shopifyPlan": "plus",
+977:   "minMonthlyVisits": 50000,
+978:   "limit": 25,
+
+==================================================
+
+=== Found at line 1026 ===
+1021: ### 1 — Daily top viral ads → Slack
+1022: 
+1023: Posts the biggest daily reach movers from your workspace into a Slack channel.
+1024: 
+1025: - **Trigger**: Cron, daily.
+1026: - **Endpoint**: `GET /v1/workspace/top-ads` with `sortBy=reachDelta1d` and configurable `limit`.
+1027: - **Folder param**: n/a in the exported workflow.
+1028: - **Setup**: Slack credential, `slackChannelId`, optional `limit` and `sortBy` in **Set Parameters**.
+1029: - **Cost**: about 1 credit per returned ad.
+1030: - **Download**: [`01-daily-viral-ads.json`](/integrations/n8n/workflows/01-daily-viral-ads.json).
+1031: 
+1032: ### 2 — Brand lookup → Webhook
+1033: 
+1034: Utility workflow exposed as an n8n webhook. POST a brand name, domain, Instagram handle, or page id and get back the resolved Trendtrack identifiers.
+1035: 
+1036: - **Trigger**: Webhook, `POST /webhook/trendtrack-brand-lookup`.
+1037: - **Endpoint**: `GET /v1/lookup?q={query}&type=auto`.
+1038: - **Folder param**: n/a.
+1039: - **Setup**: call the webhook with `{ "q": "allbirds.com" }`, `{ "query": "Cosrx" }`, or `{ "brand": "Cosrx" }`.
+1040: - **Cost**: 0 credits.
+1041: - **Download**: [`02-brand-lookup.json`](/integrations/n8n/workflows/02-brand-lookup.json).
+1042: 
+1043: ### 3 — New ads of brandtracker folder → Discord
+1044: 
+1045: Polls the brandtrackers in a folder, fetches recent ads for each brand, filters by reach, and posts matching ads to Discord.
+1046: 
+1047: - **Trigger**: Cron, every 6 hours in the export.
+1048: - **Endpoints**: `GET /v1/brandtrackers?folderName=...`, then `GET /v1/brandtrackers/{id}/ads`.
+1049: - **Folder param**: mandatory. Replace `folderName = Demo` in **Set Parameters**.
+1050: - **Setup**: Discord credential, `discordGuildId`, `discordChannelId`, `reachThreshold`, `lookbackHours`, and max-run guards.
+1051: - **Cost**: 1 credit per returned ad before filtering.
+1052: - **Download**: [`03-new-ads-folder.json`](/integrations/n8n/workflows/03-new-ads-folder.json).
+1053: 
+1054: ### 4 — Weekly creative brief → Notion
+1055: 
+1056: Builds a weekly markdown digest from the workspace's top ads, hooks, and ad copies, then creates a Notion page.
+1057: 
+1058: - **Trigger**: Cron, weekly.
+1059: - **Endpoints**: `GET /v1/workspace/top-ads`, `GET /v1/workspace/hooks`, `GET /v1/workspace/ad-copies`.
+1060: - **Folder param**: n/a in the exported workflow.
+1061: - **Setup**: Notion credential, `notionDatabaseId`, and `limit` in **Set Parameters**.
+1062: - **Cost**: roughly `limit × 3` credits per run.
+1063: - **Download**: [`04-weekly-creative-brief.json`](/integrations/n8n/workflows/04-weekly-creative-brief.json).
+1064: 
+1065: ### 5 — Scaling ads alert → Slack
+1066: 
+1067: Alerts you on Slack when an ad climbs in rank — the canonical "something is taking off" signal.
+1068: 
+1069: - **Trigger**: Cron, daily.
+1070: - **Endpoint**: `GET /v1/workspace/top-ads` with `sortBy=rankDelta7d`.
+1071: - **Folder param**: n/a in the exported workflow.
+1072: - **Setup**: Slack credential, `slackChannelId`, `minRankDelta`, `topRankThreshold`, and `limit`.
+1073: - **Cost**: about 1 credit per returned ad.
+1074: - **Download**: [`05-scaling-alert.json`](/integrations/n8n/workflows/05-scaling-alert.json).
+1075: 
+1076: ### 6 — Daily top hooks library → Notion
+1077: 
+1078: Maintains a Notion database of top-performing hooks across the workspace.
+1079: 
+1080: - **Trigger**: Cron, daily in the export.
+1081: - **Endpoint**: `GET /v1/workspace/hooks` with configurable `limit`.
+1082: - **Folder param**: n/a in the exported workflow.
+1083: - **Setup**: Notion credential, `notionDatabaseId`, and target database properties matching the exported mapping.
+1084: - **Cost**: 1 credit per returned hook.
+1085: - **Download**: [`06-top-hooks.json`](/integrations/n8n/workflows/06-top-hooks.json).
+1086: 
+1087: ### 7 — Shop discovery → Notion candidates
+1088: 
+1089: Fresh prospecting workflow: resolve a category, query matching shops, filter candidates, and save them to Notion.
+1090: 
+1091: - **Trigger**: Manual trigger in the export.
+1092: - **Endpoints**: `GET /v1/facets/categories?search=...`, then `POST /v1/shops/query`.
+1093: - **Folder param**: n/a.
+1094: - **Setup**: Notion credential, `categorySearch`, `country`, `minActiveAds`, `limit`, and `notionDatabaseId`.
+1095: - **Cost**: 1 credit per returned shop.
+1096: - **Download**: [`07-shop-discovery.json`](/integrations/n8n/workflows/07-shop-discovery.json).
+1097: 
+1098: ### 8 — Competitor email watch → Slack
+1099: 
+1100: For every brandtracker in a folder, resolves the primary shop, fetches recent emails since the last run, and posts new campaigns to Slack.
+1101: 
+1102: - **Trigger**: Cron, daily.
+1103: - **Endpoints**: `GET /v1/brandtrackers?folderName=...`, `GET /v1/lookup/facebook-shop`, then `GET /v1/shops/{shopId}/emails`.
+1104: - **Folder param**: mandatory. Replace `folderName = Demo` in **Set Parameters**.
+1105: - **Setup**: Slack credential, `slackChannelId`, `maxBrandsPerRun`, `maxEmailsPerBrand`. The workflow uses n8n static data to persist `lastEmailCheckAt`.
+
+==================================================
+
+=== Found at line 1059 ===
+1054: ### 4 — Weekly creative brief → Notion
+1055: 
+1056: Builds a weekly markdown digest from the workspace's top ads, hooks, and ad copies, then creates a Notion page.
+1057: 
+1058: - **Trigger**: Cron, weekly.
+1059: - **Endpoints**: `GET /v1/workspace/top-ads`, `GET /v1/workspace/hooks`, `GET /v1/workspace/ad-copies`.
+1060: - **Folder param**: n/a in the exported workflow.
+1061: - **Setup**: Notion credential, `notionDatabaseId`, and `limit` in **Set Parameters**.
+1062: - **Cost**: roughly `limit × 3` credits per run.
+1063: - **Download**: [`04-weekly-creative-brief.json`](/integrations/n8n/workflows/04-weekly-creative-brief.json).
+1064: 
+1065: ### 5 — Scaling ads alert → Slack
+1066: 
+1067: Alerts you on Slack when an ad climbs in rank — the canonical "something is taking off" signal.
+1068: 
+1069: - **Trigger**: Cron, daily.
+1070: - **Endpoint**: `GET /v1/workspace/top-ads` with `sortBy=rankDelta7d`.
+1071: - **Folder param**: n/a in the exported workflow.
+1072: - **Setup**: Slack credential, `slackChannelId`, `minRankDelta`, `topRankThreshold`, and `limit`.
+1073: - **Cost**: about 1 credit per returned ad.
+1074: - **Download**: [`05-scaling-alert.json`](/integrations/n8n/workflows/05-scaling-alert.json).
+1075: 
+1076: ### 6 — Daily top hooks library → Notion
+1077: 
+1078: Maintains a Notion database of top-performing hooks across the workspace.
+1079: 
+1080: - **Trigger**: Cron, daily in the export.
+1081: - **Endpoint**: `GET /v1/workspace/hooks` with configurable `limit`.
+1082: - **Folder param**: n/a in the exported workflow.
+1083: - **Setup**: Notion credential, `notionDatabaseId`, and target database properties matching the exported mapping.
+1084: - **Cost**: 1 credit per returned hook.
+1085: - **Download**: [`06-top-hooks.json`](/integrations/n8n/workflows/06-top-hooks.json).
+1086: 
+1087: ### 7 — Shop discovery → Notion candidates
+1088: 
+1089: Fresh prospecting workflow: resolve a category, query matching shops, filter candidates, and save them to Notion.
+1090: 
+1091: - **Trigger**: Manual trigger in the export.
+1092: - **Endpoints**: `GET /v1/facets/categories?search=...`, then `POST /v1/shops/query`.
+1093: - **Folder param**: n/a.
+1094: - **Setup**: Notion credential, `categorySearch`, `country`, `minActiveAds`, `limit`, and `notionDatabaseId`.
+1095: - **Cost**: 1 credit per returned shop.
+1096: - **Download**: [`07-shop-discovery.json`](/integrations/n8n/workflows/07-shop-discovery.json).
+1097: 
+1098: ### 8 — Competitor email watch → Slack
+1099: 
+1100: For every brandtracker in a folder, resolves the primary shop, fetches recent emails since the last run, and posts new campaigns to Slack.
+1101: 
+1102: - **Trigger**: Cron, daily.
+1103: - **Endpoints**: `GET /v1/brandtrackers?folderName=...`, `GET /v1/lookup/facebook-shop`, then `GET /v1/shops/{shopId}/emails`.
+1104: - **Folder param**: mandatory. Replace `folderName = Demo` in **Set Parameters**.
+1105: - **Setup**: Slack credential, `slackChannelId`, `maxBrandsPerRun`, `maxEmailsPerBrand`. The workflow uses n8n static data to persist `lastEmailCheckAt`.
+1106: - **Cost**: 1 credit per returned email.
+1107: - **Download**: [`08-competitor-email-watch.json`](/integrations/n8n/workflows/08-competitor-email-watch.json).
+1108: 
+1109: ### 9 — IG follower tracker → Google Sheets
+1110: 
+1111: Daily follower tracking for each brandtracker in a folder, appended to Google Sheets, with an optional Slack spike alert.
+1112: 
+1113: - **Trigger**: Cron, daily.
+1114: - **Endpoints**: `GET /v1/brandtrackers?folderName=...`, `GET /v1/lookup/facebook-shop`, then `GET /v1/shops/{shopId}/socials/history`.
+1115: - **Folder param**: mandatory. Replace `folderName = Demo` in **Set Parameters**.
+1116: - **Setup**: Google Sheets credential, `googleSheetId`, `googleSheetTab`, optional Slack credential and `slackChannelId`, `deltaAlertPct`, and `maxBrandsPerRun`.
+1117: - **Cost**: about 2 credits per brand per run at the default history window.
+1118: - **Download**: [`09-ig-follower-tracker.json`](/integrations/n8n/workflows/09-ig-follower-tracker.json).
+1119: 
+1120: ### 10 — Brand 360 report → Notion + Email
+1121: 
+1122: On-demand brand report. Fire a webhook with a brand name; the workflow fans out across lookup, overview, top ads, scaling ads, hooks, landing pages, and media mix, then creates a Notion report and emails the link back.
+1123: 
+1124: - **Trigger**: Webhook, `POST /webhook/trendtrack-brand-report`.
+1125: - **Endpoints**: `GET /v1/lookup`, `/v1/brandtrackers/{id}/overview`, `/top-ads`, `/scaling-ads`, `/hooks`, `/landing-pages`, `/media-mix`.
+1126: - **Folder param**: n/a.
+1127: - **Setup**: Notion credential, Gmail credential, `notionDatabaseId`, and webhook body fields such as `{ "brandName": "Cosrx", "recipientEmail": "team@example.com" }`.
+1128: - **Cost**: depends on the configured limits across each report section.
+1129: - **Download**: [`10-brand-360.json`](/integrations/n8n/workflows/10-brand-360.json).
+1130: 
+1131: ## Cost & rate limits
+1132: 
+1133: Every metered endpoint consumes one credit per returned row. The relevant headers on every metered response:
+1134: 
+1135: - `X-Credits-Used` — credits consumed by this request.
+1136: - `X-Credits-Remaining` — balance after the call.
+1137: - `X-Credits-Source` — `recurring`, `topup`, or `hybrid`.
+1138: - `X-Request-Id` — quote when contacting support.
+
+==================================================
+
+=== Found at line 1070 ===
+1065: ### 5 — Scaling ads alert → Slack
+1066: 
+1067: Alerts you on Slack when an ad climbs in rank — the canonical "something is taking off" signal.
+1068: 
+1069: - **Trigger**: Cron, daily.
+1070: - **Endpoint**: `GET /v1/workspace/top-ads` with `sortBy=rankDelta7d`.
+1071: - **Folder param**: n/a in the exported workflow.
+1072: - **Setup**: Slack credential, `slackChannelId`, `minRankDelta`, `topRankThreshold`, and `limit`.
+1073: - **Cost**: about 1 credit per returned ad.
+1074: - **Download**: [`05-scaling-alert.json`](/integrations/n8n/workflows/05-scaling-alert.json).
+1075: 
+1076: ### 6 — Daily top hooks library → Notion
+1077: 
+1078: Maintains a Notion database of top-performing hooks across the workspace.
+1079: 
+1080: - **Trigger**: Cron, daily in the export.
+1081: - **Endpoint**: `GET /v1/workspace/hooks` with configurable `limit`.
+1082: - **Folder param**: n/a in the exported workflow.
+1083: - **Setup**: Notion credential, `notionDatabaseId`, and target database properties matching the exported mapping.
+1084: - **Cost**: 1 credit per returned hook.
+1085: - **Download**: [`06-top-hooks.json`](/integrations/n8n/workflows/06-top-hooks.json).
+1086: 
+1087: ### 7 — Shop discovery → Notion candidates
+1088: 
+1089: Fresh prospecting workflow: resolve a category, query matching shops, filter candidates, and save them to Notion.
+1090: 
+1091: - **Trigger**: Manual trigger in the export.
+1092: - **Endpoints**: `GET /v1/facets/categories?search=...`, then `POST /v1/shops/query`.
+1093: - **Folder param**: n/a.
+1094: - **Setup**: Notion credential, `categorySearch`, `country`, `minActiveAds`, `limit`, and `notionDatabaseId`.
+1095: - **Cost**: 1 credit per returned shop.
+1096: - **Download**: [`07-shop-discovery.json`](/integrations/n8n/workflows/07-shop-discovery.json).
+1097: 
+1098: ### 8 — Competitor email watch → Slack
+1099: 
+1100: For every brandtracker in a folder, resolves the primary shop, fetches recent emails since the last run, and posts new campaigns to Slack.
+1101: 
+1102: - **Trigger**: Cron, daily.
+1103: - **Endpoints**: `GET /v1/brandtrackers?folderName=...`, `GET /v1/lookup/facebook-shop`, then `GET /v1/shops/{shopId}/emails`.
+1104: - **Folder param**: mandatory. Replace `folderName = Demo` in **Set Parameters**.
+1105: - **Setup**: Slack credential, `slackChannelId`, `maxBrandsPerRun`, `maxEmailsPerBrand`. The workflow uses n8n static data to persist `lastEmailCheckAt`.
+1106: - **Cost**: 1 credit per returned email.
+1107: - **Download**: [`08-competitor-email-watch.json`](/integrations/n8n/workflows/08-competitor-email-watch.json).
+1108: 
+1109: ### 9 — IG follower tracker → Google Sheets
+1110: 
+1111: Daily follower tracking for each brandtracker in a folder, appended to Google Sheets, with an optional Slack spike alert.
+1112: 
+1113: - **Trigger**: Cron, daily.
+1114: - **Endpoints**: `GET /v1/brandtrackers?folderName=...`, `GET /v1/lookup/facebook-shop`, then `GET /v1/shops/{shopId}/socials/history`.
+1115: - **Folder param**: mandatory. Replace `folderName = Demo` in **Set Parameters**.
+1116: - **Setup**: Google Sheets credential, `googleSheetId`, `googleSheetTab`, optional Slack credential and `slackChannelId`, `deltaAlertPct`, and `maxBrandsPerRun`.
+1117: - **Cost**: about 2 credits per brand per run at the default history window.
+1118: - **Download**: [`09-ig-follower-tracker.json`](/integrations/n8n/workflows/09-ig-follower-tracker.json).
+1119: 
+1120: ### 10 — Brand 360 report → Notion + Email
+1121: 
+1122: On-demand brand report. Fire a webhook with a brand name; the workflow fans out across lookup, overview, top ads, scaling ads, hooks, landing pages, and media mix, then creates a Notion report and emails the link back.
+1123: 
+1124: - **Trigger**: Webhook, `POST /webhook/trendtrack-brand-report`.
+1125: - **Endpoints**: `GET /v1/lookup`, `/v1/brandtrackers/{id}/overview`, `/top-ads`, `/scaling-ads`, `/hooks`, `/landing-pages`, `/media-mix`.
+1126: - **Folder param**: n/a.
+1127: - **Setup**: Notion credential, Gmail credential, `notionDatabaseId`, and webhook body fields such as `{ "brandName": "Cosrx", "recipientEmail": "team@example.com" }`.
+1128: - **Cost**: depends on the configured limits across each report section.
+1129: - **Download**: [`10-brand-360.json`](/integrations/n8n/workflows/10-brand-360.json).
+1130: 
+1131: ## Cost & rate limits
+1132: 
+1133: Every metered endpoint consumes one credit per returned row. The relevant headers on every metered response:
+1134: 
+1135: - `X-Credits-Used` — credits consumed by this request.
+1136: - `X-Credits-Remaining` — balance after the call.
+1137: - `X-Credits-Source` — `recurring`, `topup`, or `hybrid`.
+1138: - `X-Request-Id` — quote when contacting support.
+1139: 
+1140: A few practical guards while iterating in n8n:
+1141: 
+1142: - Start every recipe with `limit: 5`–`10` and only raise it once the workflow shape is stable. A loop bug at `limit: 100` burns the workspace.
+1143: - Pin a daily budget by reading `X-Credits-Remaining` in an `IF` node and breaking the loop below a threshold.
+1144: - Pagination is **page-based** (`page` + `limit`) on most endpoints, **offset-based** (`offset` + `limit`) on `POST /v1/shops/query` and the `/v1/facets/*` endpoints. Stop paginating when the response returns fewer rows than `limit`.
+1145: 
+1146: See <DocLink slug="credits-and-billing">Credits & Billing</DocLink> for the full consumption model and <DocLink slug="rate-limits">Rate Limits</DocLink> for `429`/`Retry-After` handling.
+1147: 
+1148: ## Going further
+1149: 
+
+==================================================
+
+=== Found at line 1278 ===
+1273: 
+1274: 1. Start with <DocLink slug="getting-started">Getting Started</DocLink> to obtain a key and make a first call.
+1275: 2. Confirm <DocLink slug="authentication">Authentication</DocLink> so every subsequent request carries `Authorization: Bearer <key>`.
+1276: 3. For brand/domain/Facebook page ID/Instagram handle questions, call `GET /v1/lookup?q=...` first (zero-credit), then pivot to the linked `brandtracker`, `advertiser`, or `shop` resource IDs.
+1277: 4. For tracked-brand deep dives, use `GET /v1/brandtrackers/{brandtrackerId}/overview` first.
+1278: 5. For rankings, use canonical top-ads calls: `GET /v1/brandtrackers/{brandtrackerId}/top-ads?sortBy=currentRank` or `GET /v1/workspace/top-ads?sortBy=currentRank`.
+1279: 6. For rank movers, use `sortBy=rankDelta7d`, `rankDelta14d`, or `rankDelta30d`; use `reach`, `reachDelta1d`, `reachDelta7d`, or `reachDelta30d` for reach rankings.
+1280: 7. Treat `/scaling-ads` and `/ad-rank` as legacy compatibility endpoints; their ES-backed responses may return an empty `trajectory`.
+1281: 8. For freshness-sensitive historical workflows, check `GET /v1/system/freshness` (global) and `GET /v1/brandtrackers/{brandtrackerId}/snapshots` (brandtracker-level readiness).
+1282: 9. Keep <DocLink slug="credits-and-billing">Credits &amp; Billing</DocLink>, <DocLink slug="rate-limits">Rate Limits</DocLink>, and <DocLink slug="errors">Errors</DocLink> open while integrating — you will hit them.
+1283: 10. Drill into the resource pages above (or the sidebar) for the exact request shape of each operation.
+1284: 
+1285: <Callout title="No in-page playground" type="info">
+1286:   The API reference does not ship a hosted playground. Copy the request sample
+1287:   on each operation, swap in your bearer API key, and run it from your own
+1288:   terminal or HTTP client. This keeps the reference fast to scan and avoids
+1289:   surprise network calls while you read.
+1290: </Callout>
+1291: 
+1292: Return to the <DocLink>docs overview</DocLink> for the guided entry point.
+1293: 
+1294: 
+1295: ---
+1296: 
+1297: # API Reference
+1298: 
+1299: The following sections document every endpoint exposed by the TrendTrack public API, one entry per operation. Only success responses are shown — every endpoint returns the same error body `{ error: { code, message } }` on 4xx/5xx. See https://docs.trendtrack.io/docs/guides/errors for the full list of error codes.
+1300: 
+1301: ---
+1302: 
+1303: Tag: System · Reference: https://docs.trendtrack.io/docs/reference/api/get-api-info
+1304: 
+1305: # Get public API metadata
+1306: 
+1307: `GET /v1`
+1308: 
+1309: Returns a minimal bootstrap payload describing the current Trendtrack Public API version and status.
+1310: 
+1311: **Tags:** System
+1312: 
+1313: ## Responses
+1314: 
+1315: ### 200 - Public API metadata. The response also includes the X-Request-Id header.
+1316: 
+1317: **Content-Type:** `application/json`
+1318: 
+1319: **Properties:**
+1320: 
+1321: | Property | Type | Required | Description |
+1322: |----------|------|----------|-------------|
+1323: | `name` | `string` | Yes | Public API product name. |
+1324: | `version` | `string` | Yes | Current public API version. |
+1325: | `status` | `string` | Yes | Bootstrap health indicator. |
+1326: 
+1327: 
+1328: ---
+1329: 
+1330: Tag: System · Reference: https://docs.trendtrack.io/docs/reference/api/check-health
+1331: 
+1332: # Check public API health
+1333: 
+1334: `GET /v1/health`
+1335: 
+1336: Returns a lightweight health payload for the public bootstrap mounted under /v1.
+1337: 
+1338: **Tags:** System
+1339: 
+1340: ## Responses
+1341: 
+1342: ### 200 - Public bootstrap health snapshot. The response also includes the X-Request-Id header.
+1343: 
+1344: **Content-Type:** `application/json`
+1345: 
+1346: **Properties:**
+1347: 
+1348: | Property | Type | Required | Description |
+1349: |----------|------|----------|-------------|
+1350: | `status` | `string` | Yes | Health status for the public bootstrap. |
+1351: | `timestamp` | `string` | Yes | ISO timestamp captured when the health check was served. |
+1352: | `uptime` | `number` | Yes | Process uptime in seconds. |
+1353: 
+1354: 
+1355: ---
+1356: 
+1357: Tag: System · Reference: https://docs.trendtrack.io/docs/reference/api/get-freshness
+
+==================================================
+
+=== Found at line 8752 ===
+8747: 
+8748: Tag: Workspace · Reference: https://docs.trendtrack.io/docs/reference/api/get-workspace-top-ads
+8749: 
+8750: # Get current ranked workspace top ads
+8751: 
+8752: `GET /v1/workspace/top-ads`
+8753: 
+8754: Canonical current-ranking endpoint across active workspace brandtrackers in a single metered request. Each returned row is explicitly nested as { brandtracker, ad, metrics }. Billing remains proportional to requested/returned row count (limit/result length), not brandtracker count. Use sortBy=currentRank for current Facebook page rank, sortBy=reach/reachDelta1d/reachDelta7d/reachDelta30d for reach rankings, and sortBy=rankDelta7d/rankDelta14d/rankDelta30d for rank movers. period and snapshotDate are deprecated compatibility parameters and are ignored on this current-ranking path.
+8755: 
+8756: **Tags:** Workspace
+8757: 
+8758: ## Parameters
+8759: 
+8760: | Name | In | Required | Type | Description |
+8761: |------|-----|----------|------|-------------|
+8762: | `page` | query | No | `integer` | Pagination page number. Defaults to 1. |
+8763: | `limit` | query | No | `integer` | Maximum number of workspace top ads to return. Must be <= 100. |
+8764: | `euOnly` | query | No | `boolean` | Optional EU-only filter. When true, only EU-classified Facebook ads are included. |
+8765: | `sortBy` | query | No | `currentRank` \| `rankDelta` \| `rankDelta7d` \| `rankDelta14d` \| `rankDelta30d` \| `reach` \| `reachDelta1d` \| `reachDelta7d` \| `reachDelta30d` \| `daysRunning` \| `duplicates` | Sort key for canonical current rankings. Use currentRank for current Facebook page rank (returned as rank/currentRank); rankDelta7d, rankDelta14d, or rankDelta30d for movers; reach, reachDelta1d, reachDelta7d, or reachDelta30d for reach rankings. |
+8766: | `includeInactive` | query | No | `boolean` | When true, include inactive ads where supported. Defaults to false. |
+8767: | `period` | query | No | `today` \| `yesterday` \| `last1d` \| `last7d` \| `last14d` \| `last30d` \| `total` | Optional rolling workspace top-ads period. Allowed values: today, yesterday, last1d, last7d, last14d, last30d, total. |
+8768: | `snapshotDate` | query | No | `object` | Deprecated compatibility parameter accepted but ignored by canonical workspace top-ads current ranking. Use freshness/system endpoints for snapshot availability checks. |
+8769: 
+8770: ## Responses
+8771: 
+8772: ### 200 - Paginated workspace top ads response where each data row is { brandtracker, ad, metrics }. The response also includes the X-Request-Id header.
+8773: 
+8774: **Content-Type:** `application/json`
+8775: 
+8776: **Properties:**
+8777: 
+8778: | Property | Type | Required | Description |
+8779: |----------|------|----------|-------------|
+8780: | `requestId` | `string` | Yes | Request identifier mirrored in the X-Request-Id response header. |
+8781: | `data` | `object`[] | Yes | Workspace top-ads rows. Every element uses the nested shape { brandtracker, ad, metrics }. |
+8782: | `pagination` | `object` | Yes |  |
+8783: | `meta` | `object` | No |  |
+8784: 
+8785: **`data[]` item properties:**
+8786: 
+8787: 
+8788: | Property | Type | Required | Description |
+8789: |----------|------|----------|-------------|
+8790: | `brandtracker` | `object` | Yes | Brandtracker context for this workspace top-ads row. Each row is nested as { brandtracker, ad, metrics }. |
+8791: | `ad` | `object` | Yes | Ad summary payload for this workspace top-ads row. Each row is nested as { brandtracker, ad, metrics }. |
+8792: | `metrics` | `object` | Yes | Ranking/reach metrics for this workspace top-ads row. Each row is nested as { brandtracker, ad, metrics }. |
+8793: 
+8794: **`brandtracker` properties:**
+8795: 
+8796: 
+8797: | Property | Type | Required | Description |
+8798: |----------|------|----------|-------------|
+8799: | `id` | `string` | Yes | Public brandtracker identifier (spyders.uuid). |
+8800: | `name` | `string` | Yes |  |
+8801: | `facebookPageId` | `string` | Yes | Facebook page id associated with this workspace brandtracker. |
+8802: 
+8803: **`ad` properties:**
+8804: 
+8805: 
+8806: | Property | Type | Required | Description |
+8807: |----------|------|----------|-------------|
+8808: | `id` | `string` | Yes |  |
+8809: | `platform` | `facebook` | Yes |  |
+8810: | `status` | `active` \| `inactive` \| `unknown` | Yes |  |
+8811: | `createdAt` | `string` | Yes |  |
+8812: | `firstSeenAt` | `string` | Yes |  |
+8813: | `lastSeenAt` | `string` | Yes |  |
+8814: | `daysRunning` | `number` | Yes | Indexed running duration in days. Historical backfill is bounded by the available firstSeenAt floor (currently 2018-01-01), so very old ads can share the same maximum/clamped value. |
+8815: | `media` | `object` | Yes |  |
+8816: | `advertiser` | `object` | Yes |  |
+8817: | `content` | `object` | Yes |  |
+8818: | `metrics` | `object` | Yes |  |
+8819: | `audience` | `object` | Yes |  |
+8820: | `rank` | `object` | Yes |  |
+8821: | `flags` | `object` | Yes |  |
+8822: 
+8823: **`media` properties:**
+8824: 
+8825: 
+8826: **`advertiser` properties:**
+8827: 
+8828: 
+8829: **`content` properties:**
+8830: 
+8831: 
+
+==================================================
+
+=== Found at line 9140 ===
+9135: 
+9136: Tag: Workspace · Reference: https://docs.trendtrack.io/docs/reference/api/get-scaling-ads
+9137: 
+9138: # Get workspace scaling ads compatibility data
+9139: 
+9140: `GET /v1/workspace/scaling-ads`
+9141: 
+9142: Legacy compatibility endpoint for clients that still call /workspace/scaling-ads. Prefer /v1/workspace/top-ads?sortBy=rankDelta7d, rankDelta14d, or rankDelta30d for canonical rank movers and sortBy=currentRank for current ranking. Endpoint key, billing, and response envelope remain stable; period and snapshotDate are deprecated and ignored on the ES-backed path, and trajectory may be empty. One credit is charged per returned row.
+9143: 
+9144: **Tags:** Workspace
+9145: 
+9146: ## Parameters
+9147: 
+9148: **Query parameter groups:**
+9149: 
+9150: - Pagination: `page`, `limit`
+9151: - Time and snapshots: `period`, `snapshotDate`
+9152: - Sorting: `sortBy`
+9153: - Filters: `brandtrackerIds`, `folderIds`, `euOnly`, `maxCurrentRank`, `minRankDelta`
+9154: 
+9155: | Name | In | Required | Type | Description |
+9156: |------|-----|----------|------|-------------|
+9157: | `page` | query | No | `integer` |  |
+9158: | `limit` | query | No | `integer` | Maximum number of workspace aggregate rows to return. Must be <= 100. |
+9159: | `brandtrackerIds` | query | No | `string`[] | Optional comma-separated or repeated public brandtracker ids. |
+9160: | `folderIds` | query | No | `integer`[] | Optional comma-separated or repeated workspace brandtracker folder ids. |
+9161: | `euOnly` | query | No | `boolean` | Optional EU-only filter. When true, only EU-classified Facebook ads are included. |
+9162: | `period` | query | No | `today` \| `yesterday` \| `last1d` \| `last7d` \| `last14d` \| `last30d` \| `total` | Optional rolling period for workspace scaling ads. Allowed values: today, yesterday, last1d, last7d, last14d, last30d, total. |
+9163: | `snapshotDate` | query | No | `object` | Deprecated compatibility parameter accepted but ignored on the ES-backed workspace scaling compatibility path. Use freshness/system endpoints for snapshot availability checks. |
+9164: | `sortBy` | query | No | `rankDelta` \| `currentRank` \| `rank_delta` \| `current_rank` |  |
+9165: | `maxCurrentRank` | query | No | `integer` |  |
+9166: | `minRankDelta` | query | No | `integer` |  |
+9167: 
+9168: ## Responses
+9169: 
+9170: ### 200 - Paginated workspace scaling ads response. The response also includes the X-Request-Id header.
+9171: 
+9172: **Content-Type:** `application/json`
+9173: 
+9174: **Properties:**
+9175: 
+9176: | Property | Type | Required | Description |
+9177: |----------|------|----------|-------------|
+9178: | `requestId` | `string` | Yes |  |
+9179: | `data` | `object`[] | Yes |  |
+9180: | `pagination` | `object` | Yes |  |
+9181: 
+9182: **`data[]` item properties:**
+9183: 
+9184: 
+9185: | Property | Type | Required | Description |
+9186: |----------|------|----------|-------------|
+9187: | `brandtracker` | `object` | Yes |  |
+9188: | `ad` | `object` | Yes |  |
+9189: | `metrics` | `object` | Yes |  |
+9190: | `trajectory` | `object`[] | Yes |  |
+9191: 
+9192: **`brandtracker` properties:**
+9193: 
+9194: 
+9195: | Property | Type | Required | Description |
+9196: |----------|------|----------|-------------|
+9197: | `id` | `string` | Yes | Public brandtracker identifier (spyders.uuid). |
+9198: | `name` | `string` | Yes |  |
+9199: | `facebookPageId` | `string` | Yes | Facebook page id associated with this workspace brandtracker. |
+9200: 
+9201: **`ad` properties:**
+9202: 
+9203: 
+9204: | Property | Type | Required | Description |
+9205: |----------|------|----------|-------------|
+9206: | `id` | `string` | Yes |  |
+9207: | `platform` | `facebook` | Yes |  |
+9208: | `status` | `active` \| `inactive` \| `unknown` | Yes |  |
+9209: | `createdAt` | `string` | Yes |  |
+9210: | `firstSeenAt` | `string` | Yes |  |
+9211: | `lastSeenAt` | `string` | Yes |  |
+9212: | `daysRunning` | `number` | Yes | Indexed running duration in days. Historical backfill is bounded by the available firstSeenAt floor (currently 2018-01-01), so very old ads can share the same maximum/clamped value. |
+9213: | `media` | `object` | Yes |  |
+9214: | `advertiser` | `object` | Yes |  |
+9215: | `content` | `object` | Yes |  |
+9216: | `metrics` | `object` | Yes |  |
+9217: | `audience` | `object` | Yes |  |
+9218: | `rank` | `object` | Yes |  |
+9219: | `flags` | `object` | Yes |  |
+
+==================================================
+

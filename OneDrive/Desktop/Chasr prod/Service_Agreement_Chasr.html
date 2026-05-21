@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fractional AI Engineering Services Agreement - BENTO x CHASR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap');
+
+        :root {
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-light: #e2e8f0;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', serif;
+            color: var(--text-main);
+            background-color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .document-container {
+            width: 210mm;
+            min-height: 297mm;
+            background: var(--surface);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: 25mm 20mm;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        @media print {
+            body { background: none; padding: 0; display: block; }
+            .document-container { width: 100%; height: auto; padding: 0; margin: 0; box-shadow: none; }
+            .section, tr, .signatures, .sig-block { page-break-inside: avoid; }
+            h2, h3, h4 { page-break-after: avoid; }
+            .exhibit { page-break-before: auto !important; margin-top: 20px !important; padding-top: 20px !important; }
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .intro {
+            margin-bottom: 32px;
+            font-size: 14px;
+            text-align: justify;
+        }
+
+        .intro strong {
+            font-weight: 600;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section h2::before {
+            content: attr(data-num);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: var(--text-main);
+            color: white;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        .section p, .section ul {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        .section ul {
+            padding-left: 24px;
+        }
+
+        .section li {
+            margin-bottom: 6px;
+        }
+
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .sig-block {
+            border-top: 1px solid var(--border-light);
+            padding-top: 16px;
+        }
+
+        .sig-block p {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .sig-block .name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .sig-block .date {
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 40px;
+        }
+
+        .exhibit {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px dashed var(--border-light);
+        }
+
+        .exhibit h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        table.sow-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+
+        table.sow-table th, table.sow-table td {
+            border: 1px solid var(--border-light);
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.sow-table th {
+            background: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="document-container">
+        
+        <div class="header">
+            <img src="Gemini_Generated_Image_js47nnjs47nnjs47.png" alt="Bento Logo" style="height: 56px; border-radius: 8px; margin-bottom: 16px; object-fit: contain;">
+            <h1>Fractional AI Engineering Services Agreement</h1>
+            <p>Execution Date: May 8, 2026</p>
+        </div>
+
+        <div class="intro">
+            <p>This Fractional AI Engineering Services Agreement (the "Agreement") is entered into effectively as of May 8, 2026, by and between:</p>
+            <br>
+            <p><strong>Roland Caryl Junior OBAM NGO'O (EI)</strong>, operating as <strong>BENTO</strong>, located at 1 Rue Jacques Lambert, 95800 Courdimanche, FRANCE, registered under SIREN: 101 725 851 (hereinafter referred to as the "Consultant"),</p>
+            <br>
+            <p>AND</p>
+            <br>
+            <p><strong>CHASR</strong>, located at 122 Rue Amelot, 75011 Paris, FRANCE, registered under SIREN: 948 344 072, represented by Matthias Thieblemont (hereinafter referred to as the "Client").</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="1">Engagement of Services</h2>
+            <p>The Client hereby engages the Consultant to provide Fractional AI Engineering, workflow architecture, and strategic technical orchestration services. Acting as a fractional technical partner, the Consultant will design and implement the deliverables and technical scope defined in written Statements of Work (SOW), with the initial phase detailed in <strong>Exhibit A</strong> attached hereto.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="2">Compensation and Retainer</h2>
+            <p>In consideration for the services rendered, the Client agrees to pay the Consultant a <strong>Monthly Retainer Fee of €2,500.00 (excluding VAT)</strong>. VAT is not applicable pursuant to Article 293 B of the French General Tax Code.</p>
+            <p>Invoices shall be issued at the beginning of each billing cycle. Payment is due upon receipt. A down payment of 50% (€1,250.00) is required to formally initiate the services for the first month.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="3">Infrastructure & Third-Party Costs</h2>
+            <p>The Monthly Retainer Fee covers the Consultant's engineering time and strategic advisory. It does <strong>not</strong> include third-party expenses. The Client shall remain solely responsible for the direct payment or provision of all necessary cloud infrastructure (e.g., VPS hosting), LLM API usage costs (e.g., Google Gemini, OpenAI), and third-party SaaS subscriptions (e.g., Notion, n8n licenses) required to operate the AI workflows.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="4">Term and Termination</h2>
+            <p>This Agreement shall commence on May 8, 2026, and shall continue on a rolling monthly basis. Either party may terminate this Agreement at any time with a 15-day written notice. Upon termination, the Client shall pay for all services successfully delivered and milestones reached up to the termination date.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="5">Independent Contractor</h2>
+            <p>The Consultant is acting as an independent contractor. Nothing in this Agreement shall be construed to create a partnership, joint venture, or employer-employee relationship. The Consultant retains full discretion over the methods, techniques, and infrastructure used to deliver the agreed-upon outcomes.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="6">Intellectual Property & Confidentiality</h2>
+            <p>The Consultant agrees to keep strictly confidential all business data, advertising metrics, and internal processes shared by the Client. Upon full payment of the respective invoices, the Client shall retain full ownership of the final AI workflows, prompt architectures, and documentation developed specifically for the Client under this Agreement.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="7">Non-Exclusivity</h2>
+            <p>The Client acknowledges that the Consultant is providing "fractional" services and is expressly free to perform concurrent services for other clients, provided such engagements do not constitute a direct conflict of interest or breach of confidentiality with the Client.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="8">Limitation of Liability</h2>
+            <p>Given the experimental nature of Generative AI, the Consultant shall not be liable for any indirect or consequential damages, including loss of revenue, data corruption, or ad-spend inefficiencies caused by third-party LLM APIs (e.g., OpenAI, Google Gemini). The maximum aggregate liability of the Consultant under this Agreement shall not exceed the total Retainer Fees paid by the Client in the one (1) month preceding the claim.</p>
+        </div>
+
+        <div class="section">
+            <h2 data-num="9">Governing Law</h2>
+            <p>This Agreement shall be governed by and construed in accordance with the laws of France. Any disputes arising out of this Agreement shall be subject to the exclusive jurisdiction of the competent courts of Paris, France.</p>
+        </div>
+
+        <div class="signatures">
+            <div class="sig-block">
+                <p class="name">For the Consultant:</p>
+                <div style="height: 60px; margin: 10px 0; display: flex; align-items: center;">
+                    <img src="Signature Caryl - Obam.png" alt="Signature Caryl" style="max-height: 55px; display: block;">
+                </div>
+                <p>Roland Caryl Junior OBAM NGO'O</p>
+                <p>Fractional AI Engineer / Founder, BENTO</p>
+                <p class="date" style="margin-top: 10px;">Date: May 8, 2026</p>
+            </div>
+            <div class="sig-block">
+                <p class="name">For the Client:</p>
+                <div style="height: 60px; margin: 10px 0;"></div>
+                <p>Matthias Thieblemont</p>
+                <p>Executive Representative, CHASR</p>
+                <p class="date" style="margin-top: 10px;">Date: __________________</p>
+            </div>
+        </div>
+
+        <!-- Exhibit A -->
+        <div class="exhibit">
+            <h3>Exhibit A: Statement of Work (SOW) #1 & Onboarding</h3>
+            
+            <h4 style="margin-top: 24px; margin-bottom: 12px; font-family: 'Outfit', sans-serif; font-size: 14px; text-transform: uppercase;">1. Client Prerequisites (Onboarding)</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">To commence the engagement and ensure the roadmap timeline is met, the Client agrees to provide the following within 48 hours of execution:</p>
+            <ul style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px; padding-left: 20px;">
+                <li style="margin-bottom: 4px;"><strong>Workspace Access:</strong> Editor access to the Notion workspace and API keys for Trendtrack.</li>
+                <li style="margin-bottom: 4px;"><strong>LLM Provisioning:</strong> Google Gemini API keys (or billing access to Google Cloud) for prompt integration.</li>
+                <li style="margin-bottom: 4px;"><strong>Infrastructure:</strong> Validation and funding of the chosen VPS provider (e.g., Hetzner/DigitalOcean) for orchestration deployment.</li>
+                <li style="margin-bottom: 4px;"><strong>Brand Assets:</strong> Access to brand guidelines, winning creative templates, and existing script frameworks for the QA logic.</li>
+            </ul>
+
+            <h4 style="margin-bottom: 12px; font-family: 'Outfit', sans-serif; font-size: 14px; text-transform: uppercase;">2. Detailed 1-Month Roadmap</h4>
+            <table class="sow-table">
+                <tr>
+                    <th style="width: 25%;">Timeline</th>
+                    <th>Milestones & Deliverables</th>
+                </tr>
+                <tr>
+                    <td><strong>Week 1</strong><br><span style="font-weight: normal; font-size: 11px; color: var(--text-muted);">(May 11 - May 17)</span></td>
+                    <td>
+                        <strong>Audit & Foundation:</strong><br>
+                        - Completion of workflow audit & process mapping.<br>
+                        - Sovereign VPS provisioning and n8n/Docker environment setup.<br>
+                        - Notion Kanban architecture deployment.
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Week 2</strong><br><span style="font-weight: normal; font-size: 11px; color: var(--text-muted);">(May 18 - May 24)</span></td>
+                    <td>
+                        <strong>Workflow Engineering V1:</strong><br>
+                        - Delivery of the V1 Automated Pipeline (Trendtrack > Gemini > Notion).<br>
+                        - Initial testing of data extraction and structured formatting.
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Week 3</strong><br><span style="font-weight: normal; font-size: 11px; color: var(--text-muted);">(May 25 - May 31)</span></td>
+                    <td>
+                        <strong>Prompt Architecture V1:</strong><br>
+                        - Delivery of V1 Creative Analysis & Scripting architectures (Gemini).<br>
+                        - Setup of the initial AI Validation Framework (QA Logic).
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Week 4</strong><br><span style="font-weight: normal; font-size: 11px; color: var(--text-muted);">(June 1 - June 10)</span></td>
+                    <td>
+                        <strong>Refinement & VDEF Delivery:</strong><br>
+                        - Integration of Client feedback (Recettage) from V1 tests.<br>
+                        - Delivery of Final Versions (VDEF) ready for team utilization.<br>
+                        - Final documentation and Month 2 Iteration Roadmap.
+                    </td>
+                </tr>
+            </table>
+
+            <table class="sow-table" style="margin-top: 24px;">
+                <tr>
+                    <th style="width: 30%;">Financial Terms</th>
+                    <td>
+                        Monthly Retainer: <strong>€2,500.00</strong><br>
+                        Initial Down Payment: €1,250.00 (Due upon signing via Invoice FACT-2026-05-CHSR)
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+    </div>
+</body>
+</html>

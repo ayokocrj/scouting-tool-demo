@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Summary - Architecture Chasr</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        :root{--purple:#6d28d9;--dark:#1d0449;--bg:#FCFCFC;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+        .container{max-width:1100px;margin:0 auto;padding:3rem 2rem;}
+        .top-bar{background:rgba(255,255,255,0.95);border-bottom:1px solid var(--border);height:72px;display:flex;align-items:center;padding:0 2.5rem;justify-content:space-between;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);}
+        .logo-text{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:-0.03em;}
+        .logo-text span{color:var(--purple);}
+        .nav-links{display:flex;gap:2.5rem;}
+        .nav-links a{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);text-decoration:none;transition:color 0.2s;}
+        .nav-links a:hover{color:var(--purple);}
+        header{padding:7rem 2.5rem 4rem;border-bottom:1px solid var(--border);max-width:1100px;margin:0 auto;}
+        .tag{display:inline-block;padding:0.35rem 1rem;border:1px solid rgba(109,40,217,0.25);background:rgba(109,40,217,0.05);color:var(--purple);font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.3em;margin-bottom:2.5rem;}
+        h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.5rem,5vw,5rem);font-weight:700;line-height:1.05;letter-spacing:-0.04em;margin-bottom:2.5rem;}
+        h1 em{font-style:italic;font-weight:400;}
+        .hero-sub{font-size:1rem;color:var(--muted);max-width:520px;line-height:1.75;font-weight:300;margin-bottom:2rem;}
+        .hero-meta{display:flex;gap:2rem;border-top:1px solid var(--border);padding-top:1.5rem;font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+        .sect-label{display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;}
+        .sect-label::before{content:'';width:2rem;height:1px;background:var(--purple);}
+        .sect-label span{font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.4em;color:var(--purple);}
+        section{padding:5rem 2.5rem;border-bottom:1px solid var(--border);max-width:1100px;margin:0 auto;}
+        h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,3.5vw,3rem);font-weight:700;letter-spacing:-0.03em;line-height:1.1;margin-bottom:1rem;}
+        h2 em{font-style:italic;font-weight:400;}
+        h3{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;}
+        .bento-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);}
+        .bento-card{background:var(--bg);padding:2.5rem;transition:background 0.25s;}
+        .bento-card:hover{background:#f5f0ff;}
+        .icon{font-size:1.8rem;margin-bottom:1.5rem;display:block;}
+        ul{list-style:none;margin-top:0.5rem;}
+        li{display:flex;align-items:flex-start;gap:0.6rem;padding:0.35rem 0;color:var(--muted);font-size:0.88rem;}
+        li::before{content:'—';color:var(--purple);flex-shrink:0;}
+        .arch-wrap{border:1px solid var(--border);background:#fff;padding:3rem;}
+        .diagram-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.2em;color:#94a3b8;display:block;margin-bottom:1rem;text-decoration:underline;text-underline-offset:4px;}
+        .mermaid{overflow-x:auto;padding:1rem 0;margin-bottom:2.5rem;}
+        .architecture-section{margin-top:0;}
+        .deliverables-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-top:2rem;}
+        .deliverable-card{background:#fff;padding:2rem;transition:background 0.2s;}
+        .deliverable-card:hover{background:#f5f0ff;}
+        .deliverable-title{font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.25em;color:var(--purple);margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);}
+        .deliverable-card a{color:var(--muted);text-decoration:none;font-size:0.85rem;display:block;padding:0.3rem 0;transition:color 0.2s;}
+        .deliverable-card a:hover{color:var(--purple);}
+        .dark-bg{background:var(--dark);color:#fff;}
+        .dark-bg .sect-label::before{background:#93c5fd;}
+        .dark-bg .sect-label span{color:#93c5fd;}
+        .dark-bg h2{color:#fff;}
+        .roadmap-item{border-left:1px solid rgba(147,197,253,0.25);padding-left:2rem;margin-bottom:2.5rem;position:relative;}
+        .roadmap-item::before{content:'';position:absolute;left:-4px;top:4px;width:7px;height:7px;border-radius:50%;background:#93c5fd;}
+        .roadmap-item h4{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;font-style:italic;margin-bottom:0.5rem;color:#fff;}
+        .roadmap-item p{color:#94a3b8;font-size:0.875rem;line-height:1.7;}
+        .metric-box{border:1px solid rgba(255,255,255,0.08);padding:2.5rem;background:rgba(255,255,255,0.03);}
+        .metric-big{font-family:'Space Grotesk',sans-serif;font-size:3rem;font-weight:700;color:#93c5fd;font-style:italic;margin-bottom:0.5rem;}
+        .metric-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.25em;color:#475569;}
+        .value-row{display:flex;flex-wrap:wrap;gap:3rem;justify-content:center;margin:2.5rem 0;}
+        .value-item{text-align:center;}
+        .value-num{font-family:'Space Grotesk',sans-serif;font-size:3.5rem;font-weight:700;font-style:italic;letter-spacing:-0.04em;}
+        .value-desc{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted);margin-top:0.5rem;}
+        .breakdown-container{margin-top:2rem;}
+        .breakdown-item{padding:1.25rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;}
+        .breakdown-item:last-child{border-bottom:none;}
+        .breakdown-title{font-weight:600;font-size:0.9rem;}
+        .breakdown-hours{font-size:0.72rem;font-weight:700;color:var(--purple);background:rgba(109,40,217,0.08);padding:0.2rem 0.6rem;white-space:nowrap;flex-shrink:0;}
+        .breakdown-desc{font-size:0.82rem;color:var(--muted);margin-top:0.4rem;}
+        .score-badge{display:inline-block;background:rgba(5,150,105,0.1);color:#059669;padding:0.2rem 0.75rem;font-weight:700;}
+        .script-table{width:100%;border-collapse:collapse;margin-top:1rem;}
+        .script-table th,.script-table td{border:1px solid var(--border);padding:0.9rem;font-size:0.85rem;text-align:left;}
+        .script-table th{background:#f8fafc;font-weight:700;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;}
+        .ceo-message{border-left:3px solid var(--purple);padding:1.5rem 2rem;background:rgba(109,40,217,0.04);margin-top:2rem;}
+        .ceo-message-title{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--purple);margin-bottom:0.75rem;font-size:1rem;}
+        .ceo-message p{font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:0.75rem;}
+        .sop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-top:1.5rem;}
+        .sop-card{background:#fff;padding:1.75rem;}
+        .sop-card h4{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--purple);margin-bottom:0.5rem;font-size:0.9rem;}
+        .sop-card p{font-size:0.82rem;color:var(--muted);}
+        .demo-section{margin-top:3rem;}
+        .golden-sample{border-left:3px solid var(--purple);}
+        footer{border-top:1px solid var(--border);padding:2.5rem;display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;font-size:0.75rem;color:var(--muted);}
+        .author{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);}
+        @media(max-width:768px){.nav-links{display:none;}.hero-meta{flex-wrap:wrap;gap:0.75rem;}.value-row{gap:2rem;}}
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo-text">CHASR <span>Intelligence</span></div>
+        <nav class="nav-links">
+            <a href="#summary">Executive Summary</a>
+            <a href="#assets">Livrables</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#roadmap">Roadmap</a>
+        </nav>
+    </div>
+
+    <header>
+        <div class="tag">Strictly Confidential · V1.0 · 15 Mai 2026</div>
+        <h1>UGC Architecture &<br><em>Intelligence Hub.</em></h1>
+        <p class="hero-sub">Plan directeur pour l'automatisation du pipeline de contenu organique de Chasr — intégrant des agents IA décisionnels et une infrastructure scalable.</p>
+        <div class="hero-meta">
+            <span>Date d'émission : 15 Mai 2026</span>
+            <span>·</span>
+            <span>Version 1.0</span>
+            <span>·</span>
+            <span>Caryl Obam NGO'O · Fractional AI Engineer</span>
+        </div>
+    </header>
+
+    <section id="summary">
+        <div class="sect-label"><span>Le Client</span></div>
+        <h2>Chasr <em>— L'agence créa</em><br>qui automatise l'excellence.</h2>
+        <p style="color:var(--muted);font-size:1rem;line-height:1.75;max-width:680px;margin:1.5rem 0 3rem;font-weight:300;">Chasr fait baisser les coûts d'acquisition de ses clients en produisant du contenu UGC à haute vélocité. L'objet de cette mission : construire un moteur d'IA déterministe (Trendtrack → Gemini → Notion) pour standardiser la qualité créative et multiplier la capacité de production sans augmenter les coûts humains.</p>
+        <div class="bento-grid">
+            <div class="bento-card">
+                <div class="icon">🏛️</div>
+                <h2>Architecture Système</h2>
+                <ul>
+                    <li>DFD Niveau 0 & 1 : Intégration Trendtrack & Tally.</li>
+                    <li>DFD Niveau 2 : Raisonnement IA (Chain of Thought).</li>
+                    <li>ERD : Structure relationnelle des données.</li>
+                </ul>
+            </div>
+            <div class="bento-card">
+                <div class="icon">🧠</div>
+                <h2>Master Prompts (IA)</h2>
+                <ul>
+                    <li>Agent Analyste : Extraction des biais cognitifs.</li>
+                    <li>Agent Rédacteur : Génération organique.</li>
+                    <li>Agent Critique : Self-Refine & Notation.</li>
+                </ul>
+            </div>
+            <div class="bento-card" style="grid-column: span 2; display:grid; grid-template-columns:1fr 1.5fr; gap:0; padding:0; overflow:hidden;">
+                <div style="padding:2.5rem;">
+                    <div class="icon">🐳</div>
+                    <h2>Infra-as-Code</h2>
+                    <ul>
+                        <li>Docker Compose : n8n Orchestrator.</li>
+                        <li>Traefik : Reverse Proxy & SSL Auto.</li>
+                        <li>Sécurité : Variables d'environnement isolées.</li>
+                    </ul>
+                </div>
+                <div style="overflow:hidden; min-height:220px; background:#f1f5f9;">
+                    <img src="n8n_workflow.png" alt="n8n Pipeline Workflow" style="width:100%;height:100%;object-fit:cover;object-position:left top;display:block;">
+                </div>
+            </div>
+            <div class="bento-card" style="grid-column: span 2; display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0; overflow:hidden;">
+                <div style="padding:2.5rem;">
+                    <div class="icon">🗄️</div>
+                    <h2>Notion CRM Schema</h2>
+                    <ul>
+                        <li>4 Tables connectées : Briefs, Trends, Scripts, Logs.</li>
+                        <li>Kanban Automatisé.</li>
+                        <li>Scalabilité : Prêt pour x10.</li>
+                    </ul>
+                </div>
+                <div style="overflow:hidden; min-height:240px;">
+                    <img src="notion_crm_kanban.png" alt="Notion CRM Kanban" style="width:100%;height:100%;object-fit:cover;object-position:top left;display:block;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture">
+        <div class="sect-label"><span>Architecture</span></div>
+        <h2>Le Moteur. <em>Visualisé.</em></h2>
+        <div class="arch-wrap" style="margin-top:2rem;">
+            <span class="diagram-label">Figure 01 — Global Pipeline Logic</span>
+            <div class="mermaid">
+flowchart TD
+    HTTP((HTTP Request\nFetch Brief))
+    P1((1.0\nIngestion &\nNormalisation))
+    P2((2.0\nAnalyse Créa\nAPI Gemini))
+    Loop[[Loop: Self-Refine]]
+    P3((3.0\nGénération\nScripts))
+    P4((4.0\nFramework de\nValidation IA))
+    P5((5.0\nSynchronisation\nNotion))
+    Alert2[Slack Alert: Success]
+    DB_Notion[(Notion CRM\nDatabases)]
+    
+    Source1 -- "Payload Array" --> Batch
+    Source2 -- "Nouveau Brief" --> DB_Notion
+    Batch -- "Traitement x5" --> HTTP
+    HTTP -- "Fetch via API" --> DB_Notion
+    DB_Notion -- "Brief JSON" --> HTTP
+    HTTP --> P1
+    P1 -- "Données Set" --> P2
+    P2 -- "Angles" --> Loop
+    Loop --> P3
+    P3 -- "V1 du Script" --> P4
+    P4 -- "Score IA" --> Cond{Score >= 85?}
+    Cond -- "Non (Feedback)" --> Loop
+    Cond -- "Oui (Validation)" --> P5
+    P5 -- "Création Page" --> DB_Notion
+    P5 --> Alert2
+
+    classDef process fill:#3b82f6,stroke:#1e40af,stroke-width:2px,color:#fff;
+    classDef source fill:#10b981,stroke:#047857,stroke-width:2px,color:#fff;
+    classDef storage fill:#f59e0b,stroke:#b45309,stroke-width:2px,color:#fff;
+    classDef error fill:#ef4444,stroke:#991b1b,stroke-width:2px,color:#fff,stroke-dasharray: 5 5;
+    classDef alert fill:#8b5cf6,stroke:#5b21b6,stroke-width:2px,color:#fff;
+    
+    class P1,P2,P3,P4,P5,Batch,HTTP,Loop process;
+    class Source1,Source2 source;
+    class DB_Notion storage;
+    class Err error;
+    class Alert1,Alert2 alert;
+            </div>
+
+            <span class="diagram-label" style="margin-top:2rem;display:block;">Figure 02 — Multi-Agent Sequence (Self-Refine Loop)</span>
+            <div class="mermaid">
+sequenceDiagram
+    participant N8N as n8n Orchestrator
+    participant Notion as Notion API
+    participant G_Analyzer as Agent Analyste
+    participant G_Writer as Agent Rédacteur
+    participant G_Critic as Agent Critique
+    participant Slack as Slack API
+    
+    N8N->>Notion: 1. Fetch Brief
+    Notion-->>N8N: 2. Return Data
+    N8N->>G_Analyzer: 3. Prompt (Trend + Brief)
+    activate G_Analyzer
+    G_Analyzer-->>N8N: 4. Angles & Hooks
+    deactivate G_Analyzer
+    
+    loop Max 3 Iterations
+        N8N->>G_Writer: 5. Prompt de Scripting
+        activate G_Writer
+        G_Writer-->>N8N: 6. Script Draft
+        deactivate G_Writer
+        N8N->>G_Critic: 7. Évaluation stricte
+        activate G_Critic
+        alt Score < 85/100
+            G_Critic-->>N8N: 8a. Feedback d'erreur (Retry)
+        else Score >= 85/100
+            G_Critic-->>N8N: 8b. Validation (Break)
+        end
+        deactivate G_Critic
+    end
+    N8N->>Notion: 9. Création Page (VDEF)
+    N8N->>Slack: 10. Alert Success
+            </div>
+            
+            <span class="diagram-label">Figure 03 — Entity Relationship Diagram (Notion CRM)</span>
+            <div class="mermaid">
+erDiagram
+    CLIENT ||--o{ BRIEF_PRODUIT : "définit"
+    BRIEF_PRODUIT ||--o{ SCRIPT : "alimente"
+    TRENDTRACK_ITEM ||--o{ SCRIPT : "inspire"
+    SCRIPT ||--|{ VALIDATION_LOG : "possède"
+    CLIENT {
+        string Nom
+    }
+    BRIEF_PRODUIT {
+        string Nom_Produit
+        string ICP_Cible
+    }
+    TRENDTRACK_ITEM {
+        string Nom_Trend
+        string Hook_Type
+    }
+    SCRIPT {
+        string Statut
+        string Hook_Text
+        int Confidence_Score
+    }
+    VALIDATION_LOG {
+        string Reviwer
+        boolean Approved
+    }
+            </div>
+        </div>
+    </section>
+
+    <section id="golden-sample">
+        <div class="sect-label"><span>Golden Sample</span></div>
+        <h2>L'Output IA. <em>Score : 94/100.</em></h2>
+        <p style="color:var(--muted);font-size:0.95rem;margin:1rem 0 2rem;">Exemple du rendu exact généré par le pipeline, prêt à être tourné par un créateur UGC.</p>
+        <div style="background:#f8fafc;padding:1.5rem;border:1px solid var(--border);margin-bottom:2rem;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem; font-weight: 700;">📊 Métadonnées (Générées par l'Agent Analyste)</h3>
+                <ul style="color: var(--text-main);">
+                    <li><strong>Trend Source</strong> : Audio "POV: Quand tu réalises..."</li>
+                    <li><strong>Biais Cognitif</strong> : <em>Negativity Bias</em> + <em>Relatability</em></li>
+                    <li><strong>Score IA (Critic)</strong> : <span class="score-badge">94 / 100</span></li>
+                    <li><strong>Feedback IA</strong> : "Excellent hook émotionnel. Le ton organique Gen-Z est respecté. L'appel à l'action n'est pas agressif et la transition visuelle est facilement réalisable."</li>
+                </ul>
+            </div>
+
+            <h3 style="color: var(--text-main); margin-bottom: 1rem; font-weight: 700;">🎬 Script VDEF : Sérum Anti-Imperfections "ClearSkin"</h3>
+            <div style="overflow-x: auto;">
+                <table class="script-table">
+                    <thead>
+                        <tr>
+                            <th>⏱️ Timing</th>
+                            <th>🎥 Visuel & Action (Directives Caméra)</th>
+                            <th>🎙️ Audio & Voix-Off</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color: var(--accent-primary); font-weight: bold;">0:00 - 0:03</td>
+                            <td>Selfie caméra épaule. Le créateur se regarde dans le miroir en touchant son visage, l'air désespéré. Éclairage naturel.</td>
+                            <td><em>"Honnêtement, je pensais que ma peau allait ressembler à ça pour le reste de ma vie."</em></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--accent-primary); font-weight: bold;">0:03 - 0:07</td>
+                            <td>Cut dynamique. Assis sur le lit, de face. Tient le flacon "ClearSkin" sans trop l'exhiber.</td>
+                            <td><em>"J'ai testé des dizaines de crèmes qui m'ont brûlé la peau. Et puis j'ai vu ça sur mon feed."</em></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--accent-primary); font-weight: bold;">0:07 - 0:12</td>
+                            <td>Zoom (x2) sur la texture du sérum. Une goutte tombe sur le dos de la main.</td>
+                            <td><em>"C’est le sérum ClearSkin. Pas gras, absorbe en 3 secondes et surtout, regardez ma peau aujourd'hui."</em></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--accent-primary); font-weight: bold;">0:12 - 0:15</td>
+                            <td>B-Roll : Avant/Après photo subtile. Retour sur le visage actuel, souriant.</td>
+                            <td><em>"Plus d'inflammation. Bref, arrêtez les acides agressifs et testez juste ça."</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="ceo-message" style="margin-top:1.5rem;">
+                <div>💡 Notes créateur — <strong>Tenue</strong>: T-shirt oversize. <strong>Make-up</strong>: Aucun. <strong>Ton</strong>: Confession intime.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sop">
+        <div class="sect-label"><span>Standard Operating Procedure</span></div>
+        <h2>Le workflow. <em>En 4 étapes.</em></h2>
+        <div class="sop-grid">
+            <div class="sop-card"><h4>1. Soumettre (Tally)</h4><p>Remplir le brief client (ICP, produit, bénéfices) via le formulaire Tally.</p></div>
+            <div class="sop-card"><h4>2. Analyser (n8n)</h4><p>Coller le lien audio TikTok dans le trigger. Le pipeline s'exécute en 2 min.</p></div>
+            <div class="sop-card"><h4>3. Valider (Notion)</h4><p>Inspecter le script dans la colonne "À Valider" et approuver humainement.</p></div>
+            <div class="sop-card"><h4>4. Produire</h4><p>Partager l'URL Notion au créateur UGC pour qu'il tourne la vidéo.</p></div>
+        </div>
+
+    </section>
+
+    <section id="assets">
+        <div class="sect-label"><span>Dossier de Livrables</span></div>
+        <h2>Actifs <em>Opérationnels.</em></h2>
+        <div class="deliverables-grid">
+                <!-- Group 1: Administratif & Onboarding -->
+                <div class="deliverable-card">
+                    <div class="deliverable-title">📝 Cadrage & Administratif</div>
+                    <ul>
+                        <li><a href="Service_Agreement_Chasr.pdf" target="_blank">Service_Agreement_Chasr.pdf</a></li>
+                        <li><a href="Facture_Acompte_Chasr.pdf" target="_blank">Facture_Acompte_Chasr.pdf</a></li>
+                        <li><a href="Onboarding_Client_Chasr.pdf" target="_blank">Onboarding_Client_Chasr.pdf</a></li>
+                        <li><a href="Email_Kickoff_Chasr.md" target="_blank">Email_Kickoff_Chasr.md</a></li>
+                    </ul>
+                </div>
+                <!-- Group 2: Architecture & Infra -->
+                <div class="deliverable-card">
+                    <div class="deliverable-title">⚙️ Architecture & Infra</div>
+                    <ul>
+                        <li><a href="Architecture_Globale_Mission_Chasr.md" target="_blank">Architecture_Globale_Mission_Chasr.md</a></li>
+                        <li><a href="infrastructure/docker-compose.yml" target="_blank">docker-compose.yml</a></li>
+                        <li><a href="infrastructure/.env.example" target="_blank">.env.example</a></li>
+                        <li><a href="n8n_Pipeline_Chasr_V1.json" target="_blank">n8n_Pipeline_Chasr_V1.json</a></li>
+                    </ul>
+                </div>
+                <!-- Group 3: IA & CRM -->
+                <div class="deliverable-card">
+                    <div class="deliverable-title">🧠 IA, Notion CRM & SOP</div>
+                    <ul>
+                        <li><a href="Gemini_Master_Prompts_Chasr.md" target="_blank">Gemini_Master_Prompts_Chasr.md</a></li>
+                        <li><a href="Notion_CRM_Structure_Chasr.md" target="_blank">Notion_CRM_Structure_Chasr.md</a></li>
+                        <li><a href="Golden_Script_Sample.md" target="_blank">Golden_Script_Sample.md</a></li>
+                        <li><a href="SOP_Equipe_Chasr.md" target="_blank">SOP_Equipe_Chasr.md</a></li>
+                    </ul>
+                </div>
+        </div>
+    </section>
+
+    <section id="roadmap" class="dark-bg">
+        <div class="sect-label"><span>Valeur Auditée</span></div>
+        <h2>Ce que ça représente.</h2>
+        <div class="value-row">
+            <div class="value-item"><div class="value-num" style="color:#93c5fd;">13h</div><div class="value-desc">Expert Ingénierie</div></div>
+            <div class="value-item"><div class="value-num" style="color:#93c5fd;">100%</div><div class="value-desc">Asset Ownership</div></div>
+            <div class="value-item"><div class="value-num" style="color:#93c5fd;">∞</div><div class="value-desc">Scalabilité</div></div>
+        </div>
+        <div class="breakdown-container" style="max-width:800px;margin:0 auto;">
+                
+                <div class="breakdown-item">
+                    <div class="breakdown-title">
+                        Architecture Globale & Diagrammes (DFD / ERD)
+                        <span class="breakdown-hours">~4 à 5 heures</span>
+                    </div>
+                    <div class="breakdown-desc"><strong>Scope :</strong> Audit complet des besoins métier, modélisation de 4 diagrammes (DFD niveaux 0, 1, 2 + ERD) sans erreurs de logique, documentation Executive complète. Travail d'architecte logiciel senior.</div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-title">
+                        Framework d'Ingénierie de Prompts Multi-Agents
+                        <span class="breakdown-hours">~2 à 3 heures</span>
+                    </div>
+                    <div class="breakdown-desc"><strong>Scope :</strong> Architecture cognitive complète des 3 agents (Analyste, Rédacteur, Critique), écriture des instructions système avec biais cognitifs, système de scoring sur 100 points, logique de Self-Refine et guardrails anti-drift.</div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-title">
+                        Infrastructure as Code (VPS, Docker, Traefik)
+                        <span class="breakdown-hours">~2 heures</span>
+                    </div>
+                    <div class="breakdown-desc"><strong>Scope :</strong> Configuration Docker Compose complète (n8n + Traefik), reverse proxy avec HTTPS auto, isolation des secrets via variables d’environnement, architecture prête à déployer sur VPS sans intervention manuelle.</div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-title">
+                        Architecture CRM Notion
+                        <span class="breakdown-hours">~1 à 2 heures</span>
+                    </div>
+                    <div class="breakdown-desc"><strong>Scope :</strong> Modélisation relationnelle de 4 tables Notion (Briefs, Trends, Scripts, Logs) avec relations croisées, statuts Kanban automatisés et structure pensée pour absorber x10 le volume actuel.</div>
+                </div>
+
+                <div class="breakdown-item">
+                    <div class="breakdown-title">
+                        Cadrage Opérationnel (E-mail, Onboarding)
+                        <span class="breakdown-hours">~1 heure</span>
+                    </div>
+                </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Chasr Intelligence Architecture</p>
+        <p>Conçu par <span class="author">CARYL OBAM NGO'O</span> — Fractional AI Engineer</p>
+    </footer>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'default', backgroundColor: 'transparent' });
+    </script>
+</body>
+</html>

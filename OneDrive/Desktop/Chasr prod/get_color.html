@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><body>
+<img id="img" src="Gemini_Generated_Image_js47nnjs47nnjs47.png" onload="extractColor()">
+<script>
+function extractColor() {
+    let img = document.getElementById('img');
+    let canvas = document.createElement('canvas');
+    canvas.width = img.width; canvas.height = img.height;
+    let ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    let data = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    let colors = {};
+    for(let i=0; i<data.length; i+=40) { 
+        if(data[i+3] < 255) continue; 
+        let r = data[i], g = data[i+1], b = data[i+2];
+        if(r>230 && g>230 && b>230) continue; 
+        if(r<20 && g<20 && b<20) continue; 
+        let hex = "#" + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
+        colors[hex] = (colors[hex] || 0) + 1;
+    }
+    let sortable = [];
+    for(let c in colors) sortable.push([c, colors[c]]);
+    sortable.sort((a,b) => b[1] - a[1]);
+    let res = sortable.slice(0,10).map(x => x[0]).join(', ');
+    document.body.innerHTML += "<h1 id='result'>" + (res || 'none') + "</h1>";
+}
+</script>
+</body></html>

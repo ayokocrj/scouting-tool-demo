@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture d'Acompte - BENTO</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+        :root {
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --border-med: #cbd5e1;
+            --accent-start: #1b4d3e;
+            --accent-end: #2d6a4f;
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            justify-content: center;
+        }
+
+        .a4-wrapper {
+            position: relative;
+        }
+
+        /* The colorful top bar */
+        .a4-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+            z-index: 10;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            background: var(--surface);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+            border-radius: 12px;
+            padding: 20mm;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media print {
+            body { background: none; padding: 0; display: block; }
+            .a4-wrapper::before { display: none; }
+            .a4-container { width: 100%; height: auto; padding: 15mm; margin: 0; box-shadow: none; border-radius: 0; }
+            .no-print { display: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .brand-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .brand h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--text-main) 0%, #334155 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .brand p {
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            color: var(--accent-start);
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .invoice-meta {
+            text-align: right;
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+        }
+
+        .invoice-meta h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+            margin: 0 0 12px 0;
+        }
+
+        .invoice-meta table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .invoice-meta th, .invoice-meta td {
+            font-size: 13px;
+            padding: 4px 0 4px 24px;
+            text-align: right;
+        }
+
+        .invoice-meta th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .invoice-meta td {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .addresses {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 48px;
+        }
+
+        .address-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .address-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .address-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            margin-bottom: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .address-card h3::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-start);
+            opacity: 0.8;
+        }
+        
+        .address-card:last-child h3::before {
+            background: var(--text-main);
+        }
+
+        .address-card p {
+            margin: 4px 0;
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .address-card strong {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-main);
+        }
+
+        .data-tag {
+            display: inline-block;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .line-items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 32px;
+        }
+
+        .line-items th {
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            padding: 16px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .line-items th.amount {
+            text-align: right;
+            width: 140px;
+        }
+
+        .line-items td {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+        }
+
+        .item-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .item-desc {
+            font-size: 13.5px;
+            color: #475569;
+            margin: 0;
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+
+        .item-desc li {
+            margin-bottom: 6px;
+        }
+
+        .item-desc li strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .amount-cell {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 48px;
+        }
+
+        .totals-card {
+            width: 380px;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 24px;
+            border: 1px solid var(--border-light);
+        }
+
+        .totals-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .totals-table td {
+            padding: 12px 0;
+            font-size: 14px;
+        }
+
+        .totals-table tr:not(:last-child) td {
+            border-bottom: 1px dashed var(--border-med);
+        }
+
+        .totals-table td.label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .totals-table td.value {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .totals-table tr.grand-total td {
+            border-bottom: none;
+            padding-top: 20px;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-main);
+        }
+        
+        .totals-table tr.grand-total td.value {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .payment-box {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .payment-box::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--text-main);
+        }
+
+        .payment-info-content h3 {
+            font-family: 'Outfit', sans-serif;
+            margin: 0 0 20px 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .payment-details {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            row-gap: 12px;
+        }
+
+        .payment-details span.label {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .payment-details span.value {
+            font-weight: 600;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-main);
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--text-main);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(15, 23, 42, 0.3);
+            background: #1e293b;
+        }
+
+        .footer {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-light);
+            font-size: 11px;
+            line-height: 1.6;
+            color: #94a3b8;
+            text-align: justify;
+        }
+
+        .footer p {
+            margin: 6px 0;
+        }
+        
+        .footer strong {
+            color: #64748b;
+        }
+
+        @media print {
+            @page { margin: 0.5cm; }
+            body { background: none; padding: 0; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .a4-container { 
+                width: 100%; min-height: auto; height: auto; box-shadow: none; border-radius: 0; margin: 0; padding: 20px !important;
+            }
+            .a4-wrapper::before { border-radius: 0; }
+            
+            /* Réduction des marges pour tout faire tenir sur une page ou couper proprement */
+            .header { margin-bottom: 24px !important; padding-bottom: 16px !important; }
+            .bill-to-section { margin-bottom: 24px !important; }
+            .description-section { margin-bottom: 24px !important; }
+            .financial-section { margin-bottom: 24px !important; }
+            .payment-box { margin-bottom: 20px !important; padding: 16px !important; }
+            .footer { padding-top: 16px !important; margin-top: 24px !important; }
+            
+            /* Prévention des sauts de page au milieu des blocs */
+            .invoice-table tr, .payment-box, .totals-box, .footer, .bill-to-card { page-break-inside: avoid; }
+            h1, h2, h3, h4 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="a4-wrapper">
+        <div class="a4-container">
+            <!-- Header -->
+            <div class="header">
+                <div class="brand-container">
+                    <div class="brand" style="display: flex; align-items: center; gap: 16px;">
+                        <img src="Gemini_Generated_Image_js47nnjs47nnjs47.png" alt="Bento Logo" style="height: 56px; border-radius: 8px; object-fit: contain;">
+                        <div>
+                            <h1>BENTO</h1>
+                            <p>Ingénierie IA & Automatisation Ops</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="invoice-meta">
+                    <h2>Facture d'Acompte</h2>
+                    <table>
+                        <tr>
+                            <th>Référence</th>
+                            <td>FACT-2026-05-CHSR</td>
+                        </tr>
+                        <tr>
+                            <th>Date d'émission</th>
+                            <td>08/05/2026</td>
+                        </tr>
+                        <tr>
+                            <th>Échéance</th>
+                            <td>À réception</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Addresses -->
+            <div class="addresses">
+                <div class="address-card">
+                    <h3>Prestataire</h3>
+                    <p><strong>Roland Caryl Junior OBAM NGO'O (EI)</strong></p>
+                    <p style="color: var(--text-muted); margin-bottom: 12px; font-size: 13px;">Exercice en tant que : Bento</p>
+                    <p>1 Rue Jacques Lambert</p>
+                    <p>95800 Courdimanche, FRANCE</p>
+                    <div class="data-tag">SIREN : 101 725 851</div><br>
+                    <div class="data-tag" style="margin-top: 4px;">carylobamrj@gmail.com</div>
+                </div>
+                <div class="address-card">
+                    <h3>Facturé à</h3>
+                    <p><strong>CHASR</strong></p>
+                    <p style="color: var(--text-muted); margin-bottom: 4px; font-size: 13px;">À l'attention de : Matthias Thieblemont</p>
+                    <p style="color: var(--text-main); font-size: 13px;">122 Rue Amelot</p>
+                    <p style="color: var(--text-main); font-size: 13px;">75011 Paris</p>
+                    <div class="data-tag" style="margin-top: 8px;">SIREN : 948 344 072</div>
+                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-light);">
+                        <p style="font-family: 'Outfit', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Projet</p>
+                        <p style="font-weight: 500; color: var(--accent-start);">Mission d'automatisation et d'intégration IA (Mois 1)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line Items -->
+            <table class="line-items">
+                <thead>
+                    <tr>
+                        <th>Désignation des Prestations</th>
+                        <th class="amount">Montant HT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="item-title">1. Audit, Cartographie & Infrastructures (Livrables Transverses)</div>
+                            <ul class="item-desc">
+                                <li><strong>Audit & Cartographie :</strong> Analyse et documentation approfondie des workflows existants et des points de friction.</li>
+                                <li><strong>Environnement VPS :</strong> Setup et sécurisation de l'environnement d'orchestration.</li>
+                                <li><strong>Gouvernance & Roadmap :</strong> Structuration Notion (Kanban) et livraison de la roadmap d'itération stratégique.</li>
+                            </ul>
+                        </td>
+                        <td class="amount-cell" style="color: var(--text-muted); font-size: 14px;">Inclus</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="item-title">2. Workflows IA & Ingénierie Opérationnelle (Versions V1 & VDEF)</div>
+                            <ul class="item-desc">
+                                <li><strong>Workflow automatisé (Trendtrack > Gemini > Notion) :</strong> Livraison de la V1 pour recettage et tests, puis livraison de la VDEF (Version Définitive utilisable par l'équipe).</li>
+                                <li><strong>Analyse Créa & Scripting (Gemini) :</strong> Ingénierie de l'architecture de prompts pour l'analyse et la génération de scripts (Livraison V1 puis VDEF).</li>
+                                <li><strong>Framework de Validation IA :</strong> Implémentation de la logique de QA garantissant la cohérence branding, la structure des hooks et l'exploitabilité des formats (Livraison V1 puis VDEF ciblée pour le 10/06).</li>
+                            </ul>
+                        </td>
+                        <td class="amount-cell" style="color: var(--text-muted); font-size: 14px;">Inclus</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-top: 32px;">
+                            <div class="item-title" style="font-size: 16px;">Base Forfaitaire Mensuelle</div>
+                            <p class="item-desc" style="list-style-type: none; padding-left: 0; margin-top: 4px; color: var(--text-muted);">Forfait d'intégration opérationnelle, d'automatisation et de consulting technique pour le premier cycle mensuel d'activité.</p>
+                        </td>
+                        <td class="amount-cell" style="padding-top: 32px; font-size: 16px;">2 500,00 €</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Totals -->
+            <div class="totals-section">
+                <div class="totals-card">
+                    <table class="totals-table">
+                        <tr>
+                            <td class="label">Total de la mission HT</td>
+                            <td class="value">2 500,00 €</td>
+                        </tr>
+                        <tr>
+                            <td class="label">TVA (Non applicable)</td>
+                            <td class="value">0,00 €</td>
+                        </tr>
+                        <tr class="grand-total">
+                            <td class="label">Acompte exigible (50%)</td>
+                            <td class="value">1 250,00 €</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payment Info -->
+            <div class="payment-box">
+                <div class="payment-info-content">
+                    <h3>Coordonnées Bancaires (Règlement de l'acompte)</h3>
+                    <div class="payment-details">
+                        <span class="label">Titulaire</span>
+                        <span class="value">Roland Caryl Junior Obam Ngo'o</span>
+                        
+                        <span class="label">Établissement</span>
+                        <span class="value">Revolut Bank UAB</span>
+                        
+                        <span class="label">IBAN</span>
+                        <span class="value" style="color: var(--accent-start); background: #dcfce7;">FR76 2823 3000 0140 4429 0357 943</span>
+                        
+                        <span class="label">BIC / SWIFT</span>
+                        <span class="value">REVOFRP2</span>
+                    </div>
+                </div>
+                <div class="payment-action">
+                    <a href="https://revolut.me/carylobamrj?currency=EUR&amount=125000&note=(Acompte%2050%25)%20-%20Facture%20FACT%20-%202026-05-CHSR%20-%20Mission%20Automatisation%20IA" target="_blank" class="cta-button">
+                        <span style="white-space: nowrap;">Payer l'acompte sécurisé (1&nbsp;250&nbsp;€)</span>
+                        <svg style="margin-left: 8px; width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Footer / Legal -->
+            <div class="footer">
+                <p><strong>Activité :</strong> Freelance Tech, développement No-Code / IA et services de conseil. <strong>Entreprise Individuelle (EI)</strong> - <strong>SIREN :</strong> 101 725 851.</p>
+                <p>TVA non applicable, article 293 B du Code Général des Impôts (CGI). Exonération de TVA pour les prestations de services internationales (Article 259-1 du CGI).</p>
+                <p>Conformément à la législation en vigueur, en cas de retard de paiement, une pénalité égale à 3 fois le taux d'intérêt légal sera appliquée dès le jour suivant la date d'échéance, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de 40 €.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

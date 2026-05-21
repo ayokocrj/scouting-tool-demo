@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Onboarding Complet - BENTO x CHASR - Mois 1</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap');
+        :root {
+            --green-dark: #1b4d3e;
+            --green-mid: #2d6a4f;
+            --green-light: #d1fae5;
+            --orange: #f59e0b;
+            --orange-light: #fef3c7;
+            --red: #ef4444;
+            --red-light: #fee2e2;
+            --blue: #3b82f6;
+            --blue-light: #dbeafe;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --surface: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; color: var(--text); background: #f1f5f9; display: flex; justify-content: center; padding: 40px 20px; -webkit-font-smoothing: antialiased; }
+        .doc { width: 210mm; background: var(--surface); box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
+
+        /* HEADER */
+        .header-bar { height: 6px; background: linear-gradient(90deg, var(--green-dark), var(--green-mid)); }
+        .header { padding: 32px 28px 24px; border-bottom: 2px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-left img { height: 52px; border-radius: 8px; }
+        .header-brand h1 { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; color: var(--green-dark); }
+        .header-brand p { font-size: 12px; color: var(--muted); }
+        .header-right { text-align: right; }
+        .header-right .doc-title { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--green-dark); }
+        .header-right .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+        /* INTRO */
+        .intro { padding: 20px 28px; background: var(--green-light); border-bottom: 1px solid #a7f3d0; }
+        .intro p { font-size: 13px; line-height: 1.7; color: #065f46; }
+        .intro strong { color: var(--green-dark); }
+        .email-box { display: inline-block; margin-top: 8px; background: var(--green-dark); color: white; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 6px; letter-spacing: 0.01em; }
+
+        /* SECTION */
+        .section { padding: 0 28px; margin-top: 28px; }
+        .section-title { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+        thead th { background: var(--green-dark); color: white; padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+        thead th:first-child { border-radius: 6px 0 0 0; }
+        thead th:last-child { border-radius: 0 6px 0 0; }
+        tbody tr { border-bottom: 1px solid var(--border); }
+        tbody tr:hover { background: #f8fafc; }
+        tbody td { padding: 10px 12px; vertical-align: top; line-height: 1.5; }
+        td.item { font-weight: 600; color: var(--text); }
+        td.desc { color: var(--muted); }
+        td.deadline { text-align: center; white-space: nowrap; }
+
+        /* BADGES */
+        .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+        .badge-red { background: var(--red-light); color: var(--red); }
+        .badge-orange { background: var(--orange-light); color: #92400e; }
+        .badge-blue { background: var(--blue-light); color: #1d4ed8; }
+        .badge-green { background: var(--green-light); color: var(--green-dark); }
+
+        /* TIMELINE */
+        .timeline { display: flex; flex-direction: column; gap: 12px; }
+        .week-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .week-header { background: linear-gradient(90deg, var(--green-dark), var(--green-mid)); color: white; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .week-header strong { font-family: 'Outfit', sans-serif; font-size: 14px; }
+        .week-header span { font-size: 12px; opacity: 0.85; }
+        .week-body { padding: 12px 16px; }
+        .week-body ul { list-style: none; padding: 0; }
+        .week-body ul li { padding: 5px 0; font-size: 13px; color: var(--muted); padding-left: 18px; position: relative; border-bottom: 1px dashed var(--border); }
+        .week-body ul li:last-child { border-bottom: none; }
+        .week-body ul li::before { content: '▸'; position: absolute; left: 0; color: var(--green-mid); font-weight: bold; }
+        .week-body ul li strong { color: var(--text); }
+
+        /* FOOTER */
+        .doc-footer { margin: 32px 28px 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+        .doc-footer strong { color: var(--green-dark); }
+
+        .spacer { height: 8px; }
+
+        @media print {
+            @page { margin: 0.4cm; }
+            body { background: none; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .doc { box-shadow: none; width: 100%; }
+            .week-card, table, tr, td { page-break-inside: avoid; }
+            h2, .section-title, .week-header { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+<div class="doc">
+    <div class="header-bar"></div>
+
+    <div class="header">
+        <div class="header-left">
+            <img src="Gemini_Generated_Image_js47nnjs47nnjs47.png" alt="Bento">
+            <div class="header-brand">
+                <h1>BENTO × CHASR</h1>
+                <p>Fractional AI Engineering — Mois 1</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="doc-title">Onboarding Complet & Requêtes</div>
+            <div class="meta">Période : 09/05/2026 → 08/06/2026</div>
+        </div>
+    </div>
+
+    <div class="intro">
+        <p>Ce document centralise l'intégralité des accès, outils, données et validations requises de la part de <strong>CHASR</strong> pour garantir un lancement fluide et maintenir la cadence sur les 4 semaines de mission. Chaque élément est daté et priorisé pour anticiper les blocages. Transmettre tous les accès à : <br>
+        <span class="email-box">✉ carylobamrj@gmail.com</span></p>
+    </div>
+
+    <!-- PARTIE 1 : ACCÈS ADMINISTRATIFS -->
+    <div class="section">
+        <div class="section-title">🔐 1. Accès & Credentials — Requis en Priorité</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:28%">Élément requis</th>
+                    <th style="width:34%">Détail & Usage</th>
+                    <th style="width:20%">Deadline</th>
+                    <th style="width:18%">Priorité</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="item">Clé API Gemini / Google AI</td>
+                    <td class="desc">Générer une clé via <em>aistudio.google.com</em>. Permissions : Text Generation, Embeddings. Facturation sur compte Chasr.</td>
+                    <td class="deadline"><span class="badge badge-red">J+1 — 10/05</span></td>
+                    <td><span class="badge badge-red">CRITIQUE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Accès Notion (Admin)</td>
+                    <td class="desc">Invitation en Guest Admin sur l'espace de travail Notion ou création d'un espace partagé dédié à la mission.</td>
+                    <td class="deadline"><span class="badge badge-red">J+1 — 10/05</span></td>
+                    <td><span class="badge badge-red">CRITIQUE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Contrat MSA signé</td>
+                    <td class="desc">Signature électronique ou scan du Service Agreement (document joint). Retourner à l'adresse mail ci-dessus.</td>
+                    <td class="deadline"><span class="badge badge-red">J+1 — 10/05</span></td>
+                    <td><span class="badge badge-red">CRITIQUE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Acompte (1 250 €)</td>
+                    <td class="desc">Règlement via le bouton Revolut sur la facture PDF jointe. Déclenche le démarrage de l'infrastructure.</td>
+                    <td class="deadline"><span class="badge badge-red">J+1 — 10/05</span></td>
+                    <td><span class="badge badge-red">CRITIQUE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Accès Trendtrack (ou outil équivalent)</td>
+                    <td class="desc">Compte ou export des données utilisées pour identifier les trends & sujets de scripts. Nécessaire pour l'audit S1.</td>
+                    <td class="deadline"><span class="badge badge-orange">J+3 — 12/05</span></td>
+                    <td><span class="badge badge-orange">HAUTE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Accès Google Drive / Cloud créatif</td>
+                    <td class="desc">Dossier partagé avec les briefs créatifs, scripts actuels, et formats de référence. Lecture seule acceptée.</td>
+                    <td class="deadline"><span class="badge badge-orange">J+3 — 12/05</span></td>
+                    <td><span class="badge badge-orange">HAUTE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Templates Scripts / Prompts actuels</td>
+                    <td class="desc">Tous les templates de scripts existants (même informels). Sert de base pour la rétro-ingénierie du style Chasr dans les prompts Gemini.</td>
+                    <td class="deadline"><span class="badge badge-orange">J+3 — 12/05</span></td>
+                    <td><span class="badge badge-orange">HAUTE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Charte éditoriale / Brand Voice</td>
+                    <td class="desc">Document définissant le ton, les mots clés à éviter/favoriser, l'identité éditoriale de Chasr. Fondamental pour le prompting.</td>
+                    <td class="deadline"><span class="badge badge-orange">J+5 — 14/05</span></td>
+                    <td><span class="badge badge-orange">HAUTE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Exemples de "Bons vs Mauvais" scripts</td>
+                    <td class="desc">3 à 5 exemples de scripts validés et rejetés par l'équipe. Permet de calibrer la logique de QA automatisée.</td>
+                    <td class="deadline"><span class="badge badge-orange">J+5 — 14/05</span></td>
+                    <td><span class="badge badge-orange">HAUTE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Accès outils de publication / scheduling</td>
+                    <td class="desc">Planificateur de contenus (ex: Later, Buffer, ou Meta Business Suite). Nécessaire pour automatiser l'injection des scripts approuvés.</td>
+                    <td class="deadline"><span class="badge badge-blue">J+10 — 19/05</span></td>
+                    <td><span class="badge badge-blue">MOYENNE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">KPIs & Métriques de succès</td>
+                    <td class="desc">Définition claire du succès (ex : taux de validation scripts, nb de vidéos produites/semaine). Sert à calibrer la VDEF.</td>
+                    <td class="deadline"><span class="badge badge-blue">J+10 — 19/05</span></td>
+                    <td><span class="badge badge-blue">MOYENNE</span></td>
+                </tr>
+                <tr>
+                    <td class="item">Équipe concernée & point de contact unique</td>
+                    <td class="desc">Identifier UN décideur côté Chasr pour les validations (idéalement Matthias) afin d'éviter les boucles de feedback.</td>
+                    <td class="deadline"><span class="badge badge-red">J+1 — 10/05</span></td>
+                    <td><span class="badge badge-red">CRITIQUE</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- PARTIE 2 : LIVRABLES PAR SEMAINE -->
+    <div class="section">
+        <div class="section-title">📅 2. Roadmap des Livrables — Vue d'ensemble mensuelle</div>
+        <div class="timeline">
+
+            <div class="week-card">
+                <div class="week-header">
+                    <strong>Semaine 1 — Audit, Infra & Cadrage</strong>
+                    <span>09/05 → 16/05/2026</span>
+                </div>
+                <div class="week-body">
+                    <ul>
+                        <li><strong>Livrable BENTO :</strong> Rapport d'audit des workflows existants (friction map, points d'optimisation).</li>
+                        <li><strong>Livrable BENTO :</strong> Architecture V1 du pipeline automatisé (schéma + stack tech validé).</li>
+                        <li><strong>Livrable BENTO :</strong> VPS Hostinger provisionné, Docker + n8n déployés et sécurisés.</li>
+                        <li><strong>Livrable BENTO :</strong> Kanban de suivi Notion initialisé (colonnes : Backlog / En cours / Validé / Bloqué).</li>
+                        <li><strong>Requis CHASR :</strong> Tous les accès critiques (Gemini API, Notion, scripts existants) transmis avant le 10/05.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="week-card">
+                <div class="week-header">
+                    <strong>Semaine 2 — V1 Pipeline & Prompting</strong>
+                    <span>17/05 → 23/05/2026</span>
+                </div>
+                <div class="week-body">
+                    <ul>
+                        <li><strong>Livrable BENTO :</strong> Workflow n8n V1 opérationnel (Trendtrack → Gemini → Notion).</li>
+                        <li><strong>Livrable BENTO :</strong> Architecture de prompts Gemini V1 (chaîne Analyse → Script → QA).</li>
+                        <li><strong>Livrable BENTO :</strong> Premier run test end-to-end sur 3 sujets réels Chasr.</li>
+                        <li><strong>Requis CHASR :</strong> Feedback sous 48h sur les 3 scripts de test générés. Validation ou correction.</li>
+                        <li><strong>Requis CHASR :</strong> Accès outil de publication transmis avant le 19/05.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="week-card">
+                <div class="week-header">
+                    <strong>Semaine 3 — Recettage & Itération</strong>
+                    <span>24/05 → 30/05/2026</span>
+                </div>
+                <div class="week-body">
+                    <ul>
+                        <li><strong>Livrable BENTO :</strong> Intégration des retours S2 — V2 du pipeline et des prompts.</li>
+                        <li><strong>Livrable BENTO :</strong> Mise en place du Framework de Validation IA (QA automatisé).</li>
+                        <li><strong>Livrable BENTO :</strong> Run complet sur 10+ sujets avec scoring qualité automatique.</li>
+                        <li><strong>Requis CHASR :</strong> Session de recettage (30 min, en visio) pour valider les scripts avant VDEF.</li>
+                        <li><strong>Requis CHASR :</strong> Transmission des KPIs de succès validés par la direction.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="week-card">
+                <div class="week-header">
+                    <strong>Semaine 4 — VDEF, Documentation & Closing</strong>
+                    <span>31/05 → 07/06/2026</span>
+                </div>
+                <div class="week-body">
+                    <ul>
+                        <li><strong>Livrable BENTO :</strong> Version Définitive (VDEF) du pipeline — stable, documentée, maintenable.</li>
+                        <li><strong>Livrable BENTO :</strong> Documentation technique complète du système (architecture, variables, guide de maintenance).</li>
+                        <li><strong>Livrable BENTO :</strong> Réunion de bilan Mois 1 + proposition Mois 2 (évolutions, scaling).</li>
+                        <li><strong>Requis CHASR :</strong> Validation finale VDEF et signature du bilan.</li>
+                        <li><strong>Requis CHASR :</strong> Règlement du solde mensuel restant (si contrat reconduit).</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- PARTIE 3 : RÈGLES DE COLLABORATION -->
+    <div class="section">
+        <div class="section-title">📌 3. Règles de Collaboration & Délais de Réponse</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Règle</th>
+                    <th>Détail</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="item">SLA de validation scripts</td>
+                    <td class="desc">Tout livrable soumis à validation doit recevoir un feedback dans les <strong>48h ouvrées</strong>. Au-delà, le script est considéré validé.</td>
+                </tr>
+                <tr>
+                    <td class="item">Canal de communication</td>
+                    <td class="desc">Slack ou email dédié. Toute demande de modification hors scope fera l'objet d'un avenant tarifaire.</td>
+                </tr>
+                <tr>
+                    <td class="item">Blocker non-résolu</td>
+                    <td class="desc">Si un accès critique n'est pas transmis dans le délai indiqué, la semaine de mission concernée est décalée sans impact sur la facturation.</td>
+                </tr>
+                <tr>
+                    <td class="item">Réunion de point hebdomadaire</td>
+                    <td class="desc">Check-in de 30 min chaque vendredi pour présenter les livrables de la semaine et valider les priorités de la semaine suivante.</td>
+                </tr>
+                <tr>
+                    <td class="item">Frais d'infrastructure tiers</td>
+                    <td class="desc">VPS, API LLM, SaaS tiers facturés au réel et refacturés à Chasr. Toute dépense > 50€ sera validée au préalable.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="doc-footer">
+        <div><strong>BENTO</strong> — Roland Caryl Junior Obam Ngo'o — SIREN 101 725 851<br>carylobamrj@gmail.com</div>
+        <div style="text-align:right;">Document généré le 09/05/2026<br>Valide pour la période Mois 1 uniquement</div>
+    </div>
+</div>
+</body>
+</html>
